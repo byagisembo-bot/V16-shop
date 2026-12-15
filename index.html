@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SuperMarket RW - Ingano 0.25 0.5</title>
+<title>SuperMarket RW - Umukiriya Yandika Ingano</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
 body { background:#f2f2f2; padding-bottom:75px; }
@@ -12,18 +12,22 @@ header { background:#0a8a3f; color:white; padding:15px; display:flex; justify-co
 .search-bar { padding:12px; background:white; display:flex; gap:8px; }
 .search-bar input { flex:1; padding:10px; border:1px solid #ddd; border-radius:8px; }
 .search-bar select { padding:10px; border-radius:8px; }
-.products { display:grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap:12px; padding:12px; }
+.products { display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap:12px; padding:12px; }
 .card { background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.1); position:relative; }
 .card img { width:100%; height:130px; object-fit:cover; }
 .card-body { padding:10px; }
 .card-body h3 { font-size:15px; }
 .card-body p { color:#0a8a3f; font-weight:bold; margin:5px 0; }
 .card-body small { color:#888; }
-.card-body button { width:100%; background:#0a8a3f; color:white; border:none; padding:8px; border-radius:8px; cursor:pointer; }
+.card-body button { width:100%; background:#0a8a3f; color:white; border:none; padding:9px; border-radius:8px; cursor:pointer; font-weight:bold; }
 .card-body button:disabled { background:#ccc; }
+.qty-write { display:flex; gap:6px; align-items:center; margin:8px 0; background:#f0f8f0; padding:6px; border-radius:8px; border:1px solid #0a8a3f; }
+.qty-write label { font-size:12px; font-weight:bold; white-space:nowrap; }
+.qty-write input { flex:1; padding:8px; border:1px solid #0a8a3f; border-radius:6px; font-size:15px; font-weight:bold; text-align:center; min-width:0; }
 .qty-quick { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0; }
 .qty-quick button { flex:1; padding:6px 2px; border:1px solid #0a8a3f; background:white; color:#0a8a3f; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer; }
 .qty-quick button:hover { background:#0a8a3f; color:white; }
+.price-live { background:#e8f5e9; padding:6px; border-radius:6px; text-align:center; font-weight:bold; color:#0a8a3f; font-size:13px; margin:6px 0; }
 .badge-out { position:absolute; top:8px; left:8px; background:red; color:white; padding:4px 8px; border-radius:10px; font-size:11px; font-weight:bold; }
 .modal { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:20; padding:10px; }
 .box { background:white; width:94%; max-width:460px; border-radius:12px; padding:16px; max-height:88vh; overflow:auto; }
@@ -56,6 +60,8 @@ header { background:#0a8a3f; color:white; padding:15px; display:flex; justify-co
 .cart-item { padding:10px 0; border-bottom:1px solid #eee; }
 .cart-item-top { display:flex; justify-content:space-between; align-items:center; }
 .qty-control { display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
+.qty-write-cart { display:flex; gap:6px; align-items:center; margin-top:8px; background:#fff3cd; padding:6px; border-radius:8px; }
+.qty-write-cart input { width:90px; padding:8px; border:1px solid #ff8c00; border-radius:6px; font-weight:bold; text-align:center; }
 .receipt { background:#fff; border:1px dashed #999; padding:12px; border-radius:8px; font-size:13px; }
 .receipt-row { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dotted #ddd; }
 #previewImg { width:100%; height:140px; object-fit:cover; border-radius:10px; display:none; margin-top:6px; }
@@ -75,10 +81,10 @@ header { background:#0a8a3f; color:white; padding:15px; display:flex; justify-co
 <div class="products" id="products"></div>
 <div class="admin-bar"><span style="font-size:12px">© SuperMarket RW</span><button onclick="openLogin()">⚙️ ADMIN / UMUKOZI</button></div>
 
-<!-- PANIER - INGANO 0.25 0.5 -->
+<!-- PANIER - UMUKIRIYA YANDIKA INGANO -->
 <div class="modal" id="cartModal" onclick="if(event.target==this) closeCart()"><div class="box">
 <h2>🛒 Panier Yawe</h2>
-<p style="font-size:12px;color:#666">Ushobora kugura 0.25, 0.5, 0.75, 1, 1.5... Igiciro gihita gihinduka!</p>
+<p style="font-size:12px;color:#666">Ushobora kwandika ingano ushaka - urugero 0.5, 2.5, 3...</p>
 <div id="cartItems"></div>
 <div style="background:#f0f8f0;padding:10px;border-radius:10px;margin-top:10px">
 <div style="display:flex;justify-content:space-between"><span>Ibintu byose:</span><b id="totalQty">0</b></div>
@@ -117,21 +123,16 @@ header { background:#0a8a3f; color:white; padding:15px; display:flex; justify-co
 <div class="lock-note" id="panelNote">Wowe wenyine niwe wemerewe gushyiraho / gukuramo abakozi.</div>
 <div class="tabs"><button id="tab1" class="active" onclick="showTab('products')">📦 Ibicuruzwa</button><button id="tab2" onclick="showTab('orders')">🧾 Commande</button><button id="tab3" onclick="showTab('finance')">💰 Amafaranga</button><button id="tab4" onclick="showTab('loss')">📉 Yahombye</button><button id="tab5" onclick="showTab('workers')">👷 Abakozi</button><button id="tab6" onclick="showTab('settings')">⚙️ Igenamiterere</button></div>
 <div id="tab-products">
-<div id="adderNote" style="display:none;background:#e3f2fd;padding:8px;border-radius:8px;font-size:12px;margin-bottom:8px">👷 Wemerewe kongeramo igicuruzwa. Ntubona igiciro cyo kugura.</div>
+<div id="adderNote" style="display:none;background:#e3f2fd;padding:8px;border-radius:8px;font-size:12px;margin-bottom:8px">👷 Wemerewe kongeramo igicuruzwa.</div>
 <label>Izina</label><input id="newName" placeholder="Umuceri">
-<div id="costField"><label>Igiciro cyo KUGURA (Admin gusa) - kuri 1 <span id="costUnitLabel">Kg</span></label><input type="number" id="newCost" placeholder="1500"></div>
+<div id="costField"><label>Igiciro cyo KUGURA (Admin) - kuri 1 <span id="costUnitLabel">Kg</span></label><input type="number" id="newCost" placeholder="1500"></div>
 <label>Igiciro cyo KUGURISHA - kuri 1 <span id="priceUnitLabel">Kg</span></label><input type="number" id="newPrice" placeholder="1800">
 <div id="profitPreview" style="background:#e8f5e9;padding:8px;border-radius:8px;font-weight:bold;color:#0a8a3f;display:none"></div>
-<label>Unit - Igicuruzwa kigurishwa gute?</label>
-<select id="newUnit" onchange="updateUnitLabels()">
-<option value="Kg">⚖️ Kg - Nka Umuceri, Isukari, Ibiharage</option>
-<option value="Litre">🥛 Litre - Nka Amata, Amavuta</option>
-<option value="Piece">📦 Piece - Nka Soda, Umugati, Isabune</option>
-<option value="G">⚖️ Gramme - Nka Kawa, Ibirungo</option>
-</select>
-<label>Stock - Ingano ufite muri <span id="stockUnitLabel">Kg</span></label><input type="number" step="0.25" id="newStock" value="20">
+<label>Unit</label>
+<select id="newUnit" onchange="updateUnitLabels()"><option value="Kg">⚖️ Kg - Umuceri, Isukari</option><option value="Litre">🥛 Litre - Amata, Amavuta</option><option value="Piece">📦 Piece - Soda, Umugati</option><option value="G">⚖️ Gramme - Kawa</option></select>
+<label>Stock - muri <span id="stockUnitLabel">Kg</span></label><input type="number" step="0.25" id="newStock" value="20">
 <label>Category</label><select id="newCat"></select>
-<label>Ibisobanuro</label><textarea id="newDesc" placeholder="Urugero: Umuceri mwiza 1kg = 1800, 0.5kg = 900"></textarea>
+<label>Ibisobanuro</label><textarea id="newDesc"></textarea>
 <label>Ifoto</label><input type="file" id="newImage" accept="image/*" onchange="previewImage(event)"><img id="previewImg">
 <label>Cyangwa Link</label><input id="newImgLink" placeholder="https://...">
 <input type="hidden" id="editId" value="">
@@ -154,7 +155,7 @@ header { background:#0a8a3f; color:white; padding:15px; display:flex; justify-co
 </div>
 </div>
 <div id="tab-loss" style="display:none">
-<h3>📉 Andika Icyahombye</h3><label>Hitamo igicuruzwa</label><select id="lossProduct"></select><label>Ingano - ushobora kwandika 0.5, 0.25</label><input type="number" step="0.25" id="lossQty" value="1"><label>Impamvu</label><select id="lossReason"><option>Byangiritse</option><option>Byashize igihe</option><option>Byibwe</option><option>Byamenetse</option><option>Ibindi</option></select><button class="btn-green" style="background:#e53935" onclick="addLoss()">+ Andika</button><h3 style="margin-top:14px">Urutonde</h3><div id="lossList"></div><button class="btn-gray" style="background:#ffdddd;color:red" onclick="askDelete('allLoss','Ibyahombye byose')">🗑️ Siba Byose</button>
+<h3>📉 Andika Icyahombye</h3><label>Hitamo igicuruzwa</label><select id="lossProduct"></select><label>Ingano - Andika 0.5, 0.25...</label><input type="number" step="0.25" id="lossQty" value="1"><label>Impamvu</label><select id="lossReason"><option>Byangiritse</option><option>Byashize igihe</option><option>Byibwe</option><option>Byamenetse</option><option>Ibindi</option></select><button class="btn-green" style="background:#e53935" onclick="addLoss()">+ Andika</button><h3 style="margin-top:14px">Urutonde</h3><div id="lossList"></div><button class="btn-gray" style="background:#ffdddd;color:red" onclick="askDelete('allLoss','Ibyahombye byose')">🗑️ Siba Byose</button>
 </div>
 <div id="tab-workers" style="display:none">
 <div id="workersLock" style="display:none;background:#ffdddd;padding:10px;border-radius:10px;text-align:center">🔒 Abakozi ntibabona uru rupapuro.</div>
@@ -182,7 +183,7 @@ let defaultProducts = [
   {id:1, name:"Umuceri", price:1800, cost:1500, unit:"Kg", cat:"ibiryo", stock:50, desc:"1 Kg = 1800, 0.5 Kg = 900, 0.25 Kg = 450", img:"https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400", hidden:false},
   {id:2, name:"Isukari", price:2000, cost:1700, unit:"Kg", cat:"ibiryo", stock:40, desc:"1 Kg = 2000, 0.5 Kg = 1000", img:"https://images.unsplash.com/photo-1581441363689-1f3c3e8e2c0f?w=400", hidden:false},
   {id:3, name:"Amavuta", price:4500, cost:3800, unit:"Litre", cat:"ibiryo", stock:20, desc:"1 Litre = 4500, 0.5 Litre = 2250", img:"https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400", hidden:false},
-  {id:4, name:"Amata", price:1800, cost:1200, unit:"Litre", cat:"ibinyobwa", stock:30, desc:"1 Litre = 1800, 0.5 Litre = 900", img:"https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400", hidden:false},
+  {id:4, name:"Amata", price:1800, cost:1200, unit:"Litre", cat:"ibinyobwa", stock:30, desc:"1 Litre = 1800", img:"https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400", hidden:false},
   {id:5, name:"Soda 50cl", price:1000, cost:700, unit:"Piece", cat:"ibinyobwa", stock:40, desc:"1 Piece = 1000", img:"https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=400", hidden:false},
   {id:6, name:"Isabune OMO", price:3500, cost:2500, unit:"Piece", cat:"isuku", stock:25, desc:"1 Piece = 3500", img:"https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?w=400", hidden:false},
 ];
@@ -229,27 +230,44 @@ function render(){
     let isWeight = unit=="Kg" || unit=="Litre" || unit=="G";
     let out=p.stock<=0?'<div class="badge-out">YASHIZE</div>':'';
     let quickBtns = "";
-    if(isWeight){
-      quickBtns=`<div class="qty-quick"><button onclick="addToCartWithQty(${p.id},0.25)">0.25 ${unit}</button><button onclick="addToCartWithQty(${p.id},0.5)">0.5 ${unit}</button><button onclick="addToCartWithQty(${p.id},0.75)">0.75 ${unit}</button><button onclick="addToCartWithQty(${p.id},1)">1 ${unit}</button></div><small>0.25 ${unit} = ${fmt(p.price*0.25)} RWF | 0.5 ${unit} = ${fmt(p.price*0.5)} RWF</small>`;
-    } else {
-      quickBtns=`<div class="qty-quick"><button onclick="addToCartWithQty(${p.id},1)">1 ${unit}</button><button onclick="addToCartWithQty(${p.id},2)">2 ${unit}</button><button onclick="addToCartWithQty(${p.id},3)">3 ${unit}</button></div>`;
-    }
-    box.innerHTML+=`<div class="card">${out}<img src="${p.img}"><div class="card-body"><h3>${p.name}</h3><p>${fmt(p.price)} RWF / 1 ${unit}</p><small>${p.desc||""} | Stock: ${p.stock} ${unit}</small>${quickBtns}<button ${p.stock<=0?"disabled":""} onclick="addToCartWithQty(${p.id},1)">${p.stock<=0?"Yashize":" + Shyira mu Panier"}</button></div></div>`;
+    if(isWeight){ quickBtns=`<div class="qty-quick"><button onclick="setInputQty(${p.id},0.25)">0.25</button><button onclick="setInputQty(${p.id},0.5)">0.5</button><button onclick="setInputQty(${p.id},0.75)">0.75</button><button onclick="setInputQty(${p.id},1)">1</button></div>`; }
+    else { quickBtns=`<div class="qty-quick"><button onclick="setInputQty(${p.id},1)">1</button><button onclick="setInputQty(${p.id},2)">2</button><button onclick="setInputQty(${p.id},3)">3</button></div>`; }
+    box.innerHTML+=`<div class="card">${out}<img src="${p.img}"><div class="card-body"><h3>${p.name}</h3><p>${fmt(p.price)} RWF / 1 ${unit}</p><small>${p.desc||""} | Stock: ${p.stock} ${unit}</small>
+    <div class="qty-write"><label>✍️ Andika Ingano:</label><input type="number" step="0.25" min="0.25" id="qty-${p.id}" value="1" oninput="updateLivePrice(${p.id})" placeholder="Urugero: 2.5"><span>${unit}</span></div>
+    <div class="price-live" id="live-${p.id}">1 ${unit} = ${fmt(p.price)} RWF</div>
+    ${quickBtns}
+    <button ${p.stock<=0?"disabled":""} onclick="addToCartFromInput(${p.id})">${p.stock<=0?"Yashize":" + Shyira mu Panier"}</button></div></div>`;
   });
   if(box.innerHTML=="") box.innerHTML="<p style='padding:20px'>Nta gicuruzwa.</p>";
 }
-// *** INGANO 0.25 0.5 0.75 ***
-function addToCartWithQty(id, qty){
-  let p=products.find(x=>x.id==id);
+// *** UMUKIRIYA YANDIKA INGANO ***
+function setInputQty(id, qty){ let inp=document.getElementById("qty-"+id); if(inp){ inp.value=qty; updateLivePrice(id); } }
+function updateLivePrice(id){
+  let p=products.find(x=>x.id==id); if(!p) return;
+  let inp=document.getElementById("qty-"+id); if(!inp) return;
+  let qty=parseFloat(inp.value)||0;
+  let live=document.getElementById("live-"+id); if(!live) return;
+  if(qty<=0){ live.innerText="Andika ingano - urugero 0.5, 2.5"; live.style.background="#ffdddd"; return; }
+  live.style.background="#e8f5e9";
+  live.innerText=qty+" "+(p.unit||"")+" = "+fmt(p.price*qty)+" RWF";
+  if(qty>p.stock) live.innerText+=" ⚠️ Stock ni "+p.stock+" gusa!";
+}
+function addToCartFromInput(id){
+  let p=products.find(x=>x.id==id); if(!p) return;
+  let inp=document.getElementById("qty-"+id);
+  let qty=parseFloat(inp.value)||0;
+  if(qty<=0) return alert("❌ Andika ingano! Urugero: 0.5, 1, 2.5");
   let f=cart.find(x=>x.id==id);
-  let newTotal = (f?f.qty:0)+qty;
-  if(newTotal>p.stock) return alert("Stock ni "+p.stock+" "+(p.unit||"")+" gusa! Ugerageje kongeramo "+qty);
+  let newTotal=(f?f.qty:0)+qty;
+  if(newTotal>p.stock) return alert("❌ Stock ni "+p.stock+" "+(p.unit||"")+" gusa! Wowe ushaka "+newTotal);
   if(f) f.qty=Math.round((f.qty+qty)*100)/100;
   else cart.push({...p, qty:qty});
   updateCart();
-  alert(p.name+" "+qty+" "+(p.unit||"")+" yongewe! Total muri panier: "+(f?f.qty:qty)+" "+(p.unit||"")+" = "+fmt(p.price*(f?f.qty:qty))+" RWF");
+  alert("✅ "+p.name+" - "+qty+" "+(p.unit||"")+" yongewe! = "+fmt(p.price*qty)+" RWF\nTotal muri panier: "+(f?f.qty:qty)+" "+(p.unit||""));
+  if(inp) inp.value=1; updateLivePrice(id);
 }
-function addToCart(id){ addToCartWithQty(id, 1); }
+function addToCartWithQty(id, qty){ let inp=document.getElementById("qty-"+id); if(inp) inp.value=qty; addToCartFromInput(id); }
+function addToCart(id){ addToCartFromInput(id); }
 function changeQty(index, delta){
   let item=cart[index]; if(!item) return;
   let p=products.find(x=>x.id==item.id);
@@ -268,6 +286,12 @@ function setQty(index, qty){
   else { item.qty=qty; }
   updateCart();
 }
+// Umukiriya yandika ingano muri Panier
+function typeQtyInCart(index, inputEl){
+  let qty=parseFloat(inputEl.value)||0;
+  if(qty<=0) return;
+  setQty(index, qty);
+}
 function removeItem(i){ cart.splice(i,1); updateCart(); }
 function updateCart(){
   document.getElementById("cartCount").innerText=cart.reduce((a,b)=>a+b.qty,0);
@@ -275,8 +299,10 @@ function updateCart(){
   let items=document.getElementById("cartItems"); items.innerHTML=""; let total=0;
   cart.forEach((item,i)=>{
     let subtotal=item.price*item.qty; total+=subtotal;
-    let quick = (item.unit=="Kg"||item.unit=="Litre"||item.unit=="G") ? `<div style="display:flex;gap:4px;margin-top:4px"><button class="qty-btn-small" onclick="setQty(${i},0.25)">0.25</button><button class="qty-btn-small" onclick="setQty(${i},0.5)">0.5</button><button class="qty-btn-small" onclick="setQty(${i},0.75)">0.75</button><button class="qty-btn-small" onclick="setQty(${i},1)">1</button><button class="qty-btn-small" onclick="setQty(${i},2)">2</button></div>` : "";
-    items.innerHTML+=`<div class="cart-item"><div class="cart-item-top"><div><b>${item.name}</b><br><small>${fmt(item.price)} RWF / 1 ${item.unit||""} x ${item.qty} ${item.unit||""} = <b>${fmt(subtotal)} RWF</b></small></div><button class="btn-red" onclick="removeItem(${i})">X</button></div><div class="qty-control"><button class="qty-btn qty-btn-minus" onclick="changeQty(${i},-1)">-</button><b style="min-width:50px;text-align:center">${item.qty} ${item.unit||""}</b><button class="qty-btn" onclick="changeQty(${i},1)">+</button><span style="font-size:12px;color:#666">Ingano - 0.25 ku nshuro</span></div>${quick}</div>`;
+    let quick = (item.unit=="Kg"||item.unit=="Litre"||item.unit=="G") ? `<div style="display:flex;gap:4px;margin-top:4px"><button class="qty-btn-small" onclick="setQty(${i},0.25)">0.25</button><button class="qty-btn-small" onclick="setQty(${i},0.5)">0.5</button><button class="qty-btn-small" onclick="setQty(${i},0.75)">0.75</button><button class="qty-btn-small" onclick="setQty(${i},1)">1</button></div>` : "";
+    items.innerHTML+=`<div class="cart-item"><div class="cart-item-top"><div><b>${item.name}</b><br><small>${fmt(item.price)} RWF / 1 ${item.unit||""} x ${item.qty} ${item.unit||""} = <b>${fmt(subtotal)} RWF</b></small></div><button class="btn-red" onclick="removeItem(${i})">X</button></div>
+    <div class="qty-write-cart"><label>✍️ Andika Ingano:</label><input type="number" step="0.25" min="0.25" value="${item.qty}" onchange="typeQtyInCart(${i},this)" oninput="typeQtyInCart(${i},this)"><span>${item.unit||""}</span><button class="btn-blue" onclick="typeQtyInCart(${i}, this.previousElementSibling.previousElementSibling)">Bika</button></div>
+    <div class="qty-control"><button class="qty-btn qty-btn-minus" onclick="changeQty(${i},-1)">-</button><b style="min-width:50px;text-align:center">${item.qty} ${item.unit||""}</b><button class="qty-btn" onclick="changeQty(${i},1)">+</button></div>${quick}</div>`;
   });
   if(cart.length==0) items.innerHTML="<p>Panier irimo ubusa.</p>";
   document.getElementById("total").innerText=fmt(total);
@@ -300,7 +326,7 @@ function checkout(){
   let receipt=document.getElementById("receiptContent");
   let html=`<div style="text-align:center"><b>SuperMarket RW</b><br>Kigali - Rwanda<br>${new Date().toLocaleString()}<br>--------------------------------</div>`;
   html+=`<div><b>Umukiriya:</b> ${name}<br><b>Tel:</b> ${phone}<br><b>Kwishyura:</b> ${pay}</div><div>--------------------------------</div>`;
-  itemsDetail.forEach(d=>{ html+=`<div class="receipt-row"><span>${d.name}<br><small>${fmt(d.price)} x ${d.qty} ${d.unit}</small></span><b>${fmt(d.subtotal)}</b></div>`; });
+  itemsDetail.forEach(d=>{ html+=`<div class="receipt-row"><span>${d.name}<br><small>${fmt(d.price)} x ${d.qty} ${d.unit} (Yanditse: ${d.qty})</small></span><b>${fmt(d.subtotal)}</b></div>`; });
   html+=`<div>--------------------------------</div>`;
   html+=`<div class="receipt-row" style="font-size:16px;font-weight:bold"><span>TOTAL:</span><b>${fmt(totalSale)} RWF</b></div>`;
   html+=`<div style="text-align:center;margin-top:10px">Murakoze! Karibu nanone! 🙏</div>`;
@@ -320,14 +346,14 @@ function setPeriod(p){ currentPeriod=p; ["day","week","month","all"].forEach(x=>
 function isInPeriod(ts, period){ if(!ts) return period=="all"; let now=new Date(); let d=new Date(ts); if(period=="all") return true; if(period=="day") return d.toDateString()==now.toDateString(); if(period=="week") return (now-d)<=7*24*60*60*1000; if(period=="month") return d.getMonth()==now.getMonth() && d.getFullYear()==now.getFullYear(); return true; }
 let priceEl=document.getElementById("newPrice"); if(priceEl) priceEl.addEventListener("input", updateProfitPreview);
 let costEl=document.getElementById("newCost"); if(costEl) costEl.addEventListener("input", updateProfitPreview);
-function updateProfitPreview(){ if(!isAdmin) return; let cost=parseInt(document.getElementById("newCost").value)||0; let price=parseInt(document.getElementById("newPrice").value)||0; let div=document.getElementById("profitPreview"); if(cost && price){ div.style.display="block"; div.innerText="💰 Inyungu kuri 1 Kg/Litre: "+fmt(price-cost)+" RWF | 0.5 = "+fmt((price-cost)*0.5)+" | 0.25 = "+fmt((price-cost)*0.25); } }
+function updateProfitPreview(){ if(!isAdmin) return; let cost=parseInt(document.getElementById("newCost").value)||0; let price=parseInt(document.getElementById("newPrice").value)||0; let div=document.getElementById("profitPreview"); if(cost && price){ div.style.display="block"; div.innerText="💰 Inyungu kuri 1: "+fmt(price-cost)+" | 0.5 = "+fmt((price-cost)*0.5)+" | 0.25 = "+fmt((price-cost)*0.25); } }
 function previewImage(e){ let file=e.target.files[0]; if(!file) return; let r=new FileReader(); r.onload=function(ev){ tempImg=ev.target.result; let im=document.getElementById("previewImg"); im.src=tempImg; im.style.display="block"; }; r.readAsDataURL(file); }
-function saveProduct(){ if(!currentUser) return alert("Banza winjire!"); if(!canAddProduct() && !isAdmin){ alert("🔒 Ntubyemerewe kongeramo igicuruzwa!"); return; } let name=document.getElementById("newName").value.trim(); let price=parseInt(document.getElementById("newPrice").value); let cost=parseInt(document.getElementById("newCost")?document.getElementById("newCost").value:0)||0; let unit=document.getElementById("newUnit").value; let stock=parseFloat(document.getElementById("newStock").value)||0; let cat=document.getElementById("newCat").value; let desc=document.getElementById("newDesc").value.trim(); let link=document.getElementById("newImgLink").value.trim(); let editId=document.getElementById("editId").value; if(!name||!price) return alert("Uzuza izina n'igiciro!"); let img=tempImg||link||"https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400"; if(editId){ let p=products.find(x=>x.id==parseInt(editId)); if(p){ p.name=name; p.price=price; if(isAdmin) p.cost=cost; p.unit=unit; p.stock=stock; p.cat=cat; p.desc=desc; if(tempImg||link) p.img=img; } alert("Cyhinduwe!"); } else { products.push({id:Date.now(), name, price, cost: isAdmin?cost:0, unit, stock, cat, desc, img, hidden:false, addedBy: currentUser?currentUser.name:"Admin"}); alert("✅ "+name+" cyongewe! 1 "+unit+" = "+fmt(price)+" | 0.5 "+unit+" = "+fmt(price*0.5)+" | 0.25 "+unit+" = "+fmt(price*0.25)); } cancelEdit(); save(); render(); renderAdmin(); }
+function saveProduct(){ if(!currentUser) return alert("Banza winjire!"); if(!canAddProduct() && !isAdmin){ alert("🔒 Ntubyemerewe kongeramo igicuruzwa!"); return; } let name=document.getElementById("newName").value.trim(); let price=parseInt(document.getElementById("newPrice").value); let cost=parseInt(document.getElementById("newCost")?document.getElementById("newCost").value:0)||0; let unit=document.getElementById("newUnit").value; let stock=parseFloat(document.getElementById("newStock").value)||0; let cat=document.getElementById("newCat").value; let desc=document.getElementById("newDesc").value.trim(); let link=document.getElementById("newImgLink").value.trim(); let editId=document.getElementById("editId").value; if(!name||!price) return alert("Uzuza izina n'igiciro!"); let img=tempImg||link||"https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400"; if(editId){ let p=products.find(x=>x.id==parseInt(editId)); if(p){ p.name=name; p.price=price; if(isAdmin) p.cost=cost; p.unit=unit; p.stock=stock; p.cat=cat; p.desc=desc; if(tempImg||link) p.img=img; } alert("Cyhinduwe!"); } else { products.push({id:Date.now(), name, price, cost: isAdmin?cost:0, unit, stock, cat, desc, img, hidden:false, addedBy: currentUser?currentUser.name:"Admin"}); alert("✅ "+name+" cyongewe! 1 "+unit+" = "+fmt(price)+" | 0.5 = "+fmt(price*0.5)+" | 0.25 = "+fmt(price*0.25)); } cancelEdit(); save(); render(); renderAdmin(); }
 function editProduct(id){ let p=products.find(x=>x.id==id); if(!p) return; document.getElementById("newName").value=p.name; document.getElementById("newPrice").value=p.price; let costInput=document.getElementById("newCost"); if(costInput) costInput.value=p.cost||0; document.getElementById("newUnit").value=p.unit||"Kg"; updateUnitLabels(); document.getElementById("newCat").value=p.cat; document.getElementById("newDesc").value=p.desc||""; document.getElementById("newStock").value=p.stock; document.getElementById("editId").value=p.id; document.getElementById("saveBtn").innerText="💾 Bika Impinduka"; document.getElementById("cancelEdit").style.display="block"; updateProfitPreview(); alert("Hindura hejuru, kanda Bika"); }
 function cancelEdit(){ document.getElementById("editId").value=""; document.getElementById("newName").value=""; document.getElementById("newPrice").value=""; let c=document.getElementById("newCost"); if(c) c.value=""; document.getElementById("newStock").value="20"; document.getElementById("newDesc").value=""; document.getElementById("newImgLink").value=""; tempImg=""; document.getElementById("previewImg").style.display="none"; document.getElementById("profitPreview").style.display="none"; document.getElementById("saveBtn").innerText="+ Ongeramo Igicuruzwa"; document.getElementById("cancelEdit").style.display="none"; }
-function renderAdmin(){ let q=(document.getElementById("adminSearch")?document.getElementById("adminSearch").value.toLowerCase():""); let list=document.getElementById("adminList"); list.innerHTML=""; document.getElementById("adminCount").innerText=products.length; products.filter(p=>p.name.toLowerCase().includes(q)).forEach(p=>{ let profit=(p.price-(p.cost||0)); let deleteBtn=isAdmin?`<button class="btn-red" onclick="askDelete('product','Igicuruzwa: ${p.name}',${p.id})">Siba 🔒</button>`:`<button class="btn-red" style="background:#ccc" onclick="alert('🔒 Gusiba ni Admin wenyine!')">Siba 🔒</button>`; list.innerHTML+=`<div class="admin-item"><img src="${p.img}"><div><b>${p.name}</b><br><small>${isAdmin?`Gura: ${fmt(p.cost||0)} / 1 ${p.unit||""} | Gurisha: ${fmt(p.price)} / 1 ${p.unit||""} | Inyungu: ${fmt(profit)}<br>0.5 ${p.unit||""} = ${fmt(p.price*0.5)} | 0.25 = ${fmt(p.price*0.25)}<br>`:`Gurisha: ${fmt(p.price)} / 1 ${p.unit||""} | 0.5 = ${fmt(p.price*0.5)} | 0.25 = ${fmt(p.price*0.25)}<br>`}Stock: ${p.stock} ${p.unit||""} ${p.addedBy?`| Yongeyeho: ${p.addedBy}`:""}</small></div><div style="display:flex;gap:4px;flex-direction:column"><button class="btn-blue" onclick="editProduct(${p.id})">Hindura</button><button class="btn-blue" style="background:${p.hidden?"#0a8a3f":"#999"}" onclick="toggleHide(${p.id})">${p.hidden?"Erekana":"Hisha"}</button>${deleteBtn}</div></div>`; }); }
+function renderAdmin(){ let q=(document.getElementById("adminSearch")?document.getElementById("adminSearch").value.toLowerCase():""); let list=document.getElementById("adminList"); list.innerHTML=""; document.getElementById("adminCount").innerText=products.length; products.filter(p=>p.name.toLowerCase().includes(q)).forEach(p=>{ let profit=(p.price-(p.cost||0)); let deleteBtn=isAdmin?`<button class="btn-red" onclick="askDelete('product','Igicuruzwa: ${p.name}',${p.id})">Siba 🔒</button>`:`<button class="btn-red" style="background:#ccc" onclick="alert('🔒 Gusiba ni Admin wenyine!')">Siba 🔒</button>`; list.innerHTML+=`<div class="admin-item"><img src="${p.img}"><div><b>${p.name}</b><br><small>${isAdmin?`Gura: ${fmt(p.cost||0)} / 1 ${p.unit||""} | Gurisha: ${fmt(p.price)} / 1 ${p.unit||""} | Inyungu: ${fmt(profit)}<br>0.5 = ${fmt(p.price*0.5)} | 0.25 = ${fmt(p.price*0.25)}<br>`:`Gurisha: ${fmt(p.price)} / 1 ${p.unit||""} | 0.5 = ${fmt(p.price*0.5)} | 0.25 = ${fmt(p.price*0.25)}<br>`}Stock: ${p.stock} ${p.unit||""}</small></div><div style="display:flex;gap:4px;flex-direction:column"><button class="btn-blue" onclick="editProduct(${p.id})">Hindura</button><button class="btn-blue" style="background:${p.hidden?"#0a8a3f":"#999"}" onclick="toggleHide(${p.id})">${p.hidden?"Erekana":"Hisha"}</button>${deleteBtn}</div></div>`; }); }
 function toggleHide(id){ let p=products.find(x=>x.id==id); p.hidden=!p.hidden; save(); render(); renderAdmin(); }
-function renderOrders(){ let list=document.getElementById("orderList"); document.getElementById("orderCount").innerText=orders.length; list.innerHTML=""; if(orders.length==0) list.innerHTML="<p>Nta commande.</p>"; orders.forEach(o=>{ let detailHtml=""; if(o.itemsDetail){ detailHtml="<div style='background:white;padding:6px;border-radius:6px;margin:6px 0'>"; o.itemsDetail.forEach(d=>{ detailHtml+=`<div style="display:flex;justify-content:space-between;font-size:13px"><span>${d.name} - ${fmt(d.price)} x <b>${d.qty} ${d.unit}</b></span><b>${fmt(d.subtotal)} RWF</b></div>`; }); detailHtml+=`<div style="display:flex;justify-content:space-between;border-top:1px solid #ddd;margin-top:4px;padding-top:4px"><span>Ibintu byose</span><b>Total: ${o.total} RWF</b></div></div>`; } else { detailHtml=`<div>${o.items}</div>`; } let delBtn=isAdmin?`<button class="btn-red" onclick="askDelete('order','Commande ya ${o.name}',${o.id})">Siba 🔒</button>`:""; list.innerHTML+=`<div class="order-card"><b>#${o.id}</b> - ${o.date}<br><b>${o.name}</b> - ${o.phone}<br>${detailHtml}<b>Total: ${o.total} RWF</b> ${isAdmin?`| Inyungu: ${fmt(o.profit||0)} RWF`:""} - ${o.pay} - ${o.status}<br><button class="btn-blue" onclick="doneOrder(${o.id})">✅ Yarangiye</button> ${delBtn}</div>`; }); }
+function renderOrders(){ let list=document.getElementById("orderList"); document.getElementById("orderCount").innerText=orders.length; list.innerHTML=""; if(orders.length==0) list.innerHTML="<p>Nta commande.</p>"; orders.forEach(o=>{ let detailHtml=""; if(o.itemsDetail){ detailHtml="<div style='background:white;padding:6px;border-radius:6px;margin:6px 0'>"; o.itemsDetail.forEach(d=>{ detailHtml+=`<div style="display:flex;justify-content:space-between;font-size:13px"><span>${d.name} - ${fmt(d.price)} x <b>${d.qty} ${d.unit} (Yanditse)</b></span><b>${fmt(d.subtotal)} RWF</b></div>`; }); detailHtml+=`<div style="display:flex;justify-content:space-between;border-top:1px solid #ddd;margin-top:4px;padding-top:4px"><span>Ibintu byose</span><b>Total: ${o.total} RWF</b></div></div>`; } else { detailHtml=`<div>${o.items}</div>`; } let delBtn=isAdmin?`<button class="btn-red" onclick="askDelete('order','Commande ya ${o.name}',${o.id})">Siba 🔒</button>`:""; list.innerHTML+=`<div class="order-card"><b>#${o.id}</b> - ${o.date}<br><b>${o.name}</b> - ${o.phone}<br>${detailHtml}<b>Total: ${o.total} RWF</b> ${isAdmin?`| Inyungu: ${fmt(o.profit||0)} RWF`:""} - ${o.pay} - ${o.status}<br><button class="btn-blue" onclick="doneOrder(${o.id})">✅ Yarangiye</button> ${delBtn}</div>`; }); }
 function doneOrder(id){ let o=orders.find(x=>x.id==id); o.status="✅ Yarangiye"; save(); renderOrders(); }
 function renderFinance(){ if(!isAdmin) return; let filtOrders=orders.filter(o=> isInPeriod(o.timestamp||Date.now(), currentPeriod)); let filtLoss=losses.filter(l=> isInPeriod(l.timestamp||Date.now(), currentPeriod)); let totalIn=0, totalProfit=0; filtOrders.forEach(o=>{ totalIn+=(o.totalNum||parseInt(String(o.total).replace(/,/g,""))||0); totalProfit+=o.profit||0; }); let totalLoss=0; filtLoss.forEach(l=>{ totalLoss+=l.amount||0; }); let netProfit=totalProfit-totalLoss; document.getElementById("finIn").innerText=fmt(totalIn)+" RWF"; document.getElementById("finLoss").innerText=fmt(totalLoss)+" RWF"; document.getElementById("finProfit").innerText=fmt(netProfit)+" RWF"; document.getElementById("finOrders").innerText=filtOrders.length; let d=document.getElementById("financeDetail"); d.innerHTML=""; d.innerHTML+=`<div class="finance-row"><span>💰 Ayinjiye</span><b style="color:green">${fmt(totalIn)} RWF</b></div>`; d.innerHTML+=`<div class="finance-row"><span>📈 Inyungu</span><b style="color:green">${fmt(totalProfit)} RWF</b></div>`; d.innerHTML+=`<div class="finance-row"><span>📉 Ayahombye</span><b style="color:red">-${fmt(totalLoss)} RWF</b></div>`; d.innerHTML+=`<div class="finance-row" style="background:#e8f5e9;font-weight:bold"><span>✅ INYUNGU NYAYO</span><b>${fmt(netProfit)} RWF</b></div>`; let last7=document.getElementById("last7Days"); last7.innerHTML=""; for(let i=6;i>=0;i--){ let day=new Date(); day.setDate(day.getDate()-i); let dayStr=day.toDateString(); let dayOrders=orders.filter(o=> new Date(o.timestamp||Date.now()).toDateString()==dayStr); let dayProfit=0; dayOrders.forEach(o=>{ dayProfit+=o.profit||0; }); let dayLoss=losses.filter(l=> new Date(l.timestamp||Date.now()).toDateString()==dayStr).reduce((a,b)=>a+(b.amount||0),0); let net=dayProfit-dayLoss; let label=i==0?"Uyu munsi":i==1?"Ejo":day.toLocaleDateString(); last7.innerHTML+=`<div class="day-row"><span>${label} (${dayOrders.length})</span><b style="color:${net>=0?"green":"red"}">${fmt(net)} RWF</b></div>`; } }
 function renderLoss(){ renderCats(); let list=document.getElementById("lossList"); list.innerHTML=""; if(losses.length==0) list.innerHTML="<p>Nta cyahombye.</p>"; losses.forEach((l,i)=>{ let delBtn=isAdmin?`<button class="btn-red" style="float:right" onclick="askDelete('lossIndex','Iyahombye: ${l.name}',${i})">Siba 🔒</button>`:""; list.innerHTML+=`<div class="loss-card"><b>${l.name}</b> - ${l.qty} x ${fmt(l.unitCost)} = <b style="color:red">${fmt(l.amount)} RWF</b><br>${l.reason} - ${l.date} ${delBtn}</div>`; }); }
