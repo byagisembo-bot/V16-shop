@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SuperMarket RW - FIX Abakozi</title>
+<title>SuperMarket RW - Umukozi Ongeramo</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
 body { background:#f2f2f2; padding-bottom:75px; }
@@ -73,12 +73,12 @@ header { background:#0a8a3f; color:white; padding:15px; display:flex; justify-co
 <label>Uri nde?</label>
 <select id="loginType" onchange="toggleLoginType()"><option value="admin">👑 Admin</option><option value="worker">👷 Umukozi</option></select>
 <div id="adminLoginBox"><p style="font-size:13px;color:#666">Andika password ya Admin</p><input type="password" id="adminPass" placeholder="Password ya Admin..."><p id="loginError" style="color:red;font-size:13px;display:none">❌ Password siyo!</p><button class="btn-gray" style="color:#0a8a3f;font-weight:bold" onclick="showRecover()">🔑 Wibagiwe Password? (Bisaba Ijambo ry'Ibanga)</button></div>
-<div id="workerLoginBox" style="display:none"><label>Hitamo izina ryawe</label><select id="workerSelect"></select><label>PIN yawe yo Kwinjira</label><input type="password" id="workerPinLogin" placeholder="PIN yo kwinjira - 1111"><p style="font-size:12px;color:#666">⚠️ Niba wibagiwe PIN, baza Admin.</p></div>
+<div id="workerLoginBox" style="display:none"><label>Hitamo izina ryawe</label><select id="workerSelect"></select><label>PIN yawe yo Kwinjira</label><input type="password" id="workerPinLogin" placeholder="PIN - 1111"><p style="font-size:12px;color:#666">⚠️ Niba wibagiwe PIN, baza Admin.</p></div>
 <button class="btn-green" onclick="doLogin()">Injira</button>
 <button class="btn-gray" onclick="closeModal('loginModal')">❌ Funga</button>
 </div></div>
 
-<div class="modal" id="recoverModal"><div class="box"><h2>🔑 Subiza Password ya Admin</h2><p style="font-size:13px;color:#666">Ijambo ry'Ibanga ni: <b>Mama</b> - Uhindure nyuma muri Igenamiterere.</p><label>Ijambo ry'Ibanga</label><input type="password" id="secretAnswer" placeholder="Andika Ijambo ry'Ibanga..."><label>Password Nshya</label><input type="password" id="recoverNewPass" placeholder="Password nshya..."><button class="btn-green" onclick="doRecover()">✅ Subiza Password</button><button class="btn-gray" onclick="closeModal('recoverModal')">Funga</button></div></div>
+<div class="modal" id="recoverModal"><div class="box"><h2>🔑 Subiza Password ya Admin</h2><p style="font-size:13px;color:#666">Ijambo ry'Ibanga ni: <b>Mama</b></p><label>Ijambo ry'Ibanga</label><input type="password" id="secretAnswer" placeholder="Andika Ijambo..."><label>Password Nshya</label><input type="password" id="recoverNewPass" placeholder="Password nshya..."><button class="btn-green" onclick="doRecover()">✅ Subiza Password</button><button class="btn-gray" onclick="closeModal('recoverModal')">Funga</button></div></div>
 
 <div class="modal" id="deleteModal"><div class="box"><h2>🛑 Uremewe Gusiba?</h2><p id="deleteMsg" style="margin:8px 0;font-size:14px"></p><div class="lock-note">🔒 Gusiba ni Admin wenyine.</div><label>Password ya Admin</label><input type="password" id="deletePass" placeholder="Password..."><button class="btn-green" style="background:red" onclick="confirmDelete()">✅ Yego, Siba</button><button class="btn-gray" onclick="cancelDelete()">❌ Oya</button></div></div>
 
@@ -87,8 +87,9 @@ header { background:#0a8a3f; color:white; padding:15px; display:flex; justify-co
 <div class="lock-note" id="panelNote">Wowe wenyine niwe wemerewe gushyiraho / gukuramo abakozi.</div>
 <div class="tabs"><button id="tab1" class="active" onclick="showTab('products')">📦 Ibicuruzwa</button><button id="tab2" onclick="showTab('orders')">🧾 Commande</button><button id="tab3" onclick="showTab('finance')">💰 Amafaranga</button><button id="tab4" onclick="showTab('loss')">📉 Yahombye</button><button id="tab5" onclick="showTab('workers')">👷 Abakozi</button><button id="tab6" onclick="showTab('settings')">⚙️ Igenamiterere</button></div>
 <div id="tab-products">
+<div id="adderNote" style="display:none;background:#e3f2fd;padding:8px;border-radius:8px;font-size:12px;margin-bottom:8px">👷 Wemerewe kongeramo igicuruzwa n'igiciro cyo kugurisha gusa. Ntubona igiciro cyo kugura / inyungu - ni Admin gusa. Ntushobora gusiba.</div>
 <label>Izina</label><input id="newName" placeholder="Umuceri 5kg">
-<label>Igiciro cyo KUGURA</label><input type="number" id="newCost" placeholder="5000">
+<div id="costField"><label>Igiciro cyo KUGURA (Admin gusa)</label><input type="number" id="newCost" placeholder="5000"></div>
 <label>Igiciro cyo KUGURISHA</label><input type="number" id="newPrice" placeholder="7500">
 <div id="profitPreview" style="background:#e8f5e9;padding:8px;border-radius:8px;font-weight:bold;color:#0a8a3f;display:none"></div>
 <label>Stock</label><input type="number" id="newStock" value="20">
@@ -97,7 +98,7 @@ header { background:#0a8a3f; color:white; padding:15px; display:flex; justify-co
 <label>Ifoto</label><input type="file" id="newImage" accept="image/*" onchange="previewImage(event)"><img id="previewImg">
 <label>Cyangwa Link</label><input id="newImgLink" placeholder="https://...">
 <input type="hidden" id="editId" value="">
-<button class="btn-green" id="saveBtn" onclick="saveProduct()">+ Ongeramo</button>
+<button class="btn-green" id="saveBtn" onclick="saveProduct()">+ Ongeramo Igicuruzwa</button>
 <button class="btn-gray" id="cancelEdit" style="display:none" onclick="cancelEdit()">Hagarika</button>
 <h3 style="margin-top:14px">Ibicuruzwa (<span id="adminCount">0</span>)</h3>
 <input id="adminSearch" placeholder="🔍 Shakisha..." oninput="renderAdmin()">
@@ -125,17 +126,23 @@ header { background:#0a8a3f; color:white; padding:15px; display:flex; justify-co
 <div class="lock-note">🔒 Umukozi ntashobora kwishyiraho. Ni Admin wenyine.</div>
 <label>Izina</label><input id="workerNameNew" placeholder="Marie">
 <label>Numero</label><input id="workerPhoneNew" placeholder="0788...">
-<label>Akazi</label><select id="workerRoleNew"><option value="cashier">🧾 Cashier</option><option value="stock">📦 Stock</option><option value="both">🧾+📦 Cashier + Stock</option></select>
-<label>PIN Nshya yo guha umukozi (4 imibare)</label><input id="workerPinNew" placeholder="1111" maxlength="4" inputmode="numeric">
+<label>Akazi ke - Hitamo neza</label>
+<select id="workerRoleNew">
+<option value="cashier">🧾 Cashier - Kwakira commande gusa</option>
+<option value="stock">📦 Stock - Gucunga stock gusa</option>
+<option value="adder">📦➕ Ongeramo Igicuruzwa - Kongeramo ibicuruzwa bishya</option>
+<option value="both">🧾+📦 Cashier + Stock</option>
+<option value="allworker">⭐ Byose by'Umukozi - Cashier + Stock + Ongeramo</option>
+</select>
+<label>PIN Nshya (4 imibare)</label><input id="workerPinNew" placeholder="1111" maxlength="4" inputmode="numeric">
 <button class="btn-green" onclick="addWorker()">+ Shyiraho Umukozi</button>
 <h3 style="margin-top:16px">Abakozi (<span id="workerCount">0</span>)</h3><div id="workerList"></div>
-<p style="font-size:12px;color:#666;margin-top:8px">Niba umukozi yibagiwe PIN: Kanda <b>Subiriza PIN</b> kuri uwo mukozi.</p>
 </div>
 </div>
 <div id="tab-settings" style="display:none">
 <h3>📁 Categories</h3><input id="newCategoryName" placeholder="Category nshya"><button class="btn-green" onclick="addCategory()">+ Ongeramo</button><div id="catList" style="margin:10px 0"></div>
 <h3 style="margin-top:14px">🔑 Password ya Admin</h3><input type="password" id="oldPass" placeholder="Ishaje"><input type="password" id="newPass" placeholder="Nshya"><button class="btn-orange" onclick="changePassword()">Hindura Password</button>
-<h3 style="margin-top:14px">🔐 Ijambo ry'Ibanga</h3><p style="font-size:12px;color:#666">Ubusanzwe ni: <b>Mama</b></p><input type="password" id="secretOld" placeholder="Ijambo rishaje - Mama"><input type="password" id="secretNew" placeholder="Ijambo rishya"><button class="btn-orange" onclick="changeSecret()">Hindura Ijambo ry'Ibanga</button>
+<h3 style="margin-top:14px">🔐 Ijambo ry'Ibanga</h3><p style="font-size:12px;color:#666">Ubusanzwe ni: <b>Mama</b></p><input type="password" id="secretOld" placeholder="Ijambo rishaje"><input type="password" id="secretNew" placeholder="Ijambo rishya"><button class="btn-orange" onclick="changeSecret()">Hindura Ijambo ry'Ibanga</button>
 <h3 style="margin-top:14px">🗑️ Gusiba Byose</h3><button class="btn-gray" style="background:#ffdddd;color:red;font-weight:bold" onclick="askDelete('reset','Byose')">Siba Byose</button>
 </div>
 <button class="btn-gray" onclick="closeModal('adminModal')">❌ Funga Admin</button>
@@ -159,38 +166,30 @@ let workers = loadSafe("myWorkers", []);
 let cart = []; let tempImg = ""; let currentPeriod = "all";
 let pendingDelete = null;
 let currentUser = null; let isAdmin = false;
-function save(){ try{ localStorage.setItem("myShop", JSON.stringify(products)); localStorage.setItem("myCats", JSON.stringify(categories)); localStorage.setItem("myOrders", JSON.stringify(orders)); localStorage.setItem("myLoss", JSON.stringify(losses)); localStorage.setItem("myWorkers", JSON.stringify(workers)); }catch(e){ alert("Ntibibikwe! Telefone yuzuye."); } }
+function save(){ try{ localStorage.setItem("myShop", JSON.stringify(products)); localStorage.setItem("myCats", JSON.stringify(categories)); localStorage.setItem("myOrders", JSON.stringify(orders)); localStorage.setItem("myLoss", JSON.stringify(losses)); localStorage.setItem("myWorkers", JSON.stringify(workers)); }catch(e){} }
 function getCatName(id){ let c=categories.find(x=>x.id==id); return c?c.name:id; }
-function getRoleName(r){ return r=="cashier"?"🧾 Cashier":r=="stock"?"📦 Stock":"🧾+📦 Cashier + Stock"; }
+function getRoleName(r){ if(r=="cashier") return "🧾 Cashier"; if(r=="stock") return "📦 Stock"; if(r=="adder") return "📦➕ Ongeramo Igicuruzwa"; if(r=="both") return "🧾+📦 Cashier + Stock"; if(r=="allworker") return "⭐ Byose by'Umukozi"; return r; }
+function canAddProduct(){ if(isAdmin) return true; if(!currentUser) return false; return ["adder","allworker","stock","both"].includes(currentUser.role); }
+function canDoOrders(){ if(isAdmin) return true; if(!currentUser) return false; return ["cashier","both","allworker"].includes(currentUser.role); }
 function checkAdmin(){ if(!isAdmin){ alert("🔒 Ntubyemerewe! Ibi ni Admin wenyine."); return false; } return true; }
 function askDelete(type, label, id){ if(!checkAdmin()) return; pendingDelete={type,id}; document.getElementById("deleteMsg").innerText="Urashaka koko gusiba: "+label+" ?"; document.getElementById("deletePass").value=""; document.getElementById("deleteModal").style.display="flex"; }
 function cancelDelete(){ pendingDelete=null; document.getElementById("deleteModal").style.display="none"; }
 function confirmDelete(){ let saved=localStorage.getItem("adminPass")||"1234"; if(document.getElementById("deletePass").value!==saved){ alert("❌ Password siyo!"); return; } let d=pendingDelete; if(!d) return; if(d.type=="product") products=products.filter(p=>p.id!=d.id); if(d.type=="order") orders=orders.filter(x=>x.id!=d.id); if(d.type=="lossIndex") losses.splice(d.id,1); if(d.type=="cat") categories=categories.filter(c=>c.id!=d.id); if(d.type=="worker") workers=workers.filter(w=>w.id!=d.id); if(d.type=="allOrders") orders=[]; if(d.type=="allLoss") losses=[]; if(d.type=="reset"){ localStorage.clear(); location.reload(); return; } save(); render(); renderAdmin(); renderOrders(); renderFinance(); renderLoss(); renderCats(); renderWorkers(); cancelDelete(); alert("✅ Byasibwe!"); }
-// *** FIX: Amazina mashya - ntakwitiranya ***
 function addWorker(){
   if(!checkAdmin()) return;
   let name=document.getElementById("workerNameNew").value.trim();
   let phone=document.getElementById("workerPhoneNew").value.trim();
   let role=document.getElementById("workerRoleNew").value;
   let pin=document.getElementById("workerPinNew").value.trim();
-  if(!name){ alert("❌ Andika izina ry'umukozi!"); return; }
-  if(!pin){ alert("❌ Andika PIN! Urugero 5432"); return; }
-  if(pin.length<4){ alert("❌ PIN igomba kuba imibare 4 nka 5432, wowe wanditse "+pin.length+" gusa"); return; }
+  if(!name){ alert("❌ Andika izina!"); return; }
+  if(!pin){ alert("❌ Andika PIN!"); return; }
+  if(pin.length<4){ alert("❌ PIN igomba kuba 4!"); return; }
   workers.push({id:Date.now(), name, phone, role, pin});
-  save();
-  renderWorkers();
+  save(); renderWorkers();
   document.getElementById("workerNameNew").value=""; document.getElementById("workerPhoneNew").value=""; document.getElementById("workerPinNew").value="";
-  alert("✅ Umukozi "+name+" yashyizweho neza! PIN ye ni: "+pin+" - Azinjira akoresheje iyo PIN.");
+  alert("✅ Umukozi "+name+" yashyizweho! Akazi: "+getRoleName(role)+" | PIN: "+pin);
 }
-function resetWorkerPin(id){
-  if(!checkAdmin()) return;
-  let w=workers.find(x=>x.id==id); if(!w) return;
-  let newPin=prompt("Shyiraho PIN nshya ya "+w.name+" (imibare 4):");
-  if(!newPin) return;
-  if(newPin.length<4) return alert("PIN igomba kuba 4!");
-  w.pin=newPin; save(); renderWorkers();
-  alert("✅ PIN ya "+w.name+" yasubijweho! PIN nshya: "+newPin);
-}
+function resetWorkerPin(id){ if(!checkAdmin()) return; let w=workers.find(x=>x.id==id); if(!w) return; let newPin=prompt("Shyiraho PIN nshya ya "+w.name+" (4):"); if(!newPin) return; if(newPin.length<4) return alert("PIN igomba kuba 4!"); w.pin=newPin; save(); renderWorkers(); alert("✅ PIN ya "+w.name+" yasubijweho! PIN nshya: "+newPin); }
 function renderWorkers(){
   let list=document.getElementById("workerList"); if(!list) return;
   document.getElementById("workerCount").innerText=workers.length; list.innerHTML="";
@@ -201,24 +200,20 @@ function renderWorkers(){
 function toggleLoginType(){ let t=document.getElementById("loginType").value; document.getElementById("adminLoginBox").style.display=t=="admin"?"block":"none"; document.getElementById("workerLoginBox").style.display=t=="worker"?"block":"none"; if(t=="worker") renderWorkers(); }
 function openLogin(){ if(currentUser){ closeModal('loginModal'); document.getElementById("adminModal").style.display="flex"; return; } renderWorkers(); document.getElementById("loginError").style.display="none"; document.getElementById("loginModal").style.display="flex"; }
 function showRecover(){ closeModal('loginModal'); document.getElementById("recoverModal").style.display="flex"; }
-function doRecover(){
-  let secret = localStorage.getItem("adminSecret") || "Mama";
-  let entered = document.getElementById("secretAnswer").value.trim();
-  let newPass = document.getElementById("recoverNewPass").value.trim();
-  if(entered !== secret){ alert("❌ Ijambo ry'Ibanga si ryo!"); return; }
-  if(!newPass) return alert("Andika password nshya!");
-  localStorage.setItem("adminPass", newPass);
-  alert("✅ Password yasubijweho! Ubu winjira ukoresheje: "+newPass);
-  closeModal('recoverModal'); document.getElementById("adminPass").value=newPass; document.getElementById("loginModal").style.display="flex";
-}
+function doRecover(){ let secret = localStorage.getItem("adminSecret") || "Mama"; let entered = document.getElementById("secretAnswer").value.trim(); let newPass = document.getElementById("recoverNewPass").value.trim(); if(entered !== secret){ alert("❌ Ijambo ry'Ibanga si ryo!"); return; } if(!newPass) return alert("Andika password nshya!"); localStorage.setItem("adminPass", newPass); alert("✅ Password yasubijweho! Ubu winjira ukoresheje: "+newPass); closeModal('recoverModal'); document.getElementById("adminPass").value=newPass; document.getElementById("loginModal").style.display="flex"; }
 function doLogin(){
   let type=document.getElementById("loginType").value;
   if(type=="admin"){
     let saved=localStorage.getItem("adminPass")||"1234";
     let entered=document.getElementById("adminPass").value.trim();
-    if(entered==saved){ currentUser={type:"admin", name:"Admin"}; isAdmin=true; document.getElementById("whoBar").style.display="block"; document.getElementById("whoName").innerText="👑 ADMIN - Wowe"; closeModal('loginModal'); document.getElementById("adminModal").style.display="flex"; document.getElementById("panelTitle").innerText="👑 Super Admin - Wowe Wenyine"; showTab('products'); renderAdmin(); renderOrders(); renderFinance(); renderLoss(); renderCats(); renderWorkers(); document.getElementById("financeLock").style.display="none"; document.getElementById("financeContent").style.display="block"; document.getElementById("workersLock").style.display="none"; document.getElementById("workersContent").style.display="block"; document.getElementById("clearOrdersBtn").style.display="block"; } else { document.getElementById("loginError").style.display="block"; }
+    if(entered==saved){ currentUser={type:"admin", name:"Admin", role:"admin"}; isAdmin=true; document.getElementById("whoBar").style.display="block"; document.getElementById("whoName").innerText="👑 ADMIN - Wowe"; closeModal('loginModal'); document.getElementById("adminModal").style.display="flex"; document.getElementById("panelTitle").innerText="👑 Super Admin - Wowe Wenyine"; document.getElementById("adderNote").style.display="none"; document.getElementById("costField").style.display="block"; showTab('products'); renderAdmin(); renderOrders(); renderFinance(); renderLoss(); renderCats(); renderWorkers(); document.getElementById("financeLock").style.display="none"; document.getElementById("financeContent").style.display="block"; document.getElementById("workersLock").style.display="none"; document.getElementById("workersContent").style.display="block"; document.getElementById("clearOrdersBtn").style.display="block"; } else { document.getElementById("loginError").style.display="block"; }
   } else {
-    let wid=parseInt(document.getElementById("workerSelect").value); let w=workers.find(x=>x.id==wid); if(!w) return alert("Nta mukozi! Baza Admin akushyireho."); if(document.getElementById("workerPinLogin").value!=w.pin) return alert("PIN siyo! Niba wayibagiwe, baza Admin akugusubirizaho."); currentUser={type:"worker", name:w.name, role:w.role}; isAdmin=false; document.getElementById("whoBar").style.display="block"; document.getElementById("whoName").innerText="👷 "+w.name+" - "+getRoleName(w.role); closeModal('loginModal'); document.getElementById("adminModal").style.display="flex"; document.getElementById("panelTitle").innerText="👷 Umukozi: "+w.name; if(w.role=="cashier") showTab('orders'); else if(w.role=="stock") showTab('products'); else showTab('orders'); renderAdmin(); renderOrders(); renderLoss(); renderCats(); renderWorkers(); document.getElementById("financeLock").style.display="block"; document.getElementById("financeContent").style.display="none"; document.getElementById("workersLock").style.display="block"; document.getElementById("workersContent").style.display="none"; document.getElementById("clearOrdersBtn").style.display="none";
+    let wid=parseInt(document.getElementById("workerSelect").value); let w=workers.find(x=>x.id==wid); if(!w) return alert("Nta mukozi! Baza Admin akushyireho."); if(document.getElementById("workerPinLogin").value!=w.pin) return alert("PIN siyo! Baza Admin."); currentUser={type:"worker", name:w.name, role:w.role}; isAdmin=false; document.getElementById("whoBar").style.display="block"; document.getElementById("whoName").innerText="👷 "+w.name+" - "+getRoleName(w.role); closeModal('loginModal'); document.getElementById("adminModal").style.display="flex"; document.getElementById("panelTitle").innerText="👷 Umukozi: "+w.name+" - "+getRoleName(w.role);
+    // Hisha igiciro cyo kugura ku bakozi
+    if(canAddProduct()){ document.getElementById("adderNote").style.display="block"; document.getElementById("costField").style.display="none"; showTab('products'); }
+    else if(canDoOrders()){ showTab('orders'); }
+    else { showTab('products'); }
+    renderAdmin(); renderOrders(); renderLoss(); renderCats(); renderWorkers(); document.getElementById("financeLock").style.display="block"; document.getElementById("financeContent").style.display="none"; document.getElementById("workersLock").style.display="block"; document.getElementById("workersContent").style.display="none"; document.getElementById("clearOrdersBtn").style.display="none";
   }
 }
 function logoutWorker(){ currentUser=null; isAdmin=false; document.getElementById("whoBar").style.display="none"; closeModal('adminModal'); closeModal('loginModal'); alert("Wasohotse."); }
@@ -231,17 +226,34 @@ function openCart(){ document.getElementById("cartModal").style.display="flex"; 
 function closeCart(){ document.getElementById("cartModal").style.display="none"; }
 function closeModal(id){ document.getElementById(id).style.display="none"; }
 function checkout(){ if(cart.length==0) return alert("Panier irimo ubusa!"); let name=document.getElementById("custName").value.trim()||"Umukiriya"; let phone=document.getElementById("custPhone").value.trim()||"Nta numero"; let pay=document.getElementById("payment").value; let total=document.getElementById("total").innerText; let items=cart.map(c=>c.name+" x"+c.qty).join(", "); let totalCost=0, totalSale=0; cart.forEach(c=>{ totalCost+=(c.cost||0)*c.qty; totalSale+=c.price*c.qty; }); let profit=totalSale-totalCost; orders.unshift({id:Date.now(), name, phone, pay, total, items, profit, cost:totalCost, date:new Date().toLocaleString(), timestamp:Date.now(), status:"Nshya", by: currentUser?currentUser.name:"Umukiriya"}); cart.forEach(c=>{ let p=products.find(x=>x.id==c.id); if(p) p.stock-=c.qty; }); save(); render(); alert("Murakoze "+name+"! Commande yawe ya "+total+" RWF yakiriwe."); cart=[]; updateCart(); closeCart(); }
-function showTab(t){ if(!isAdmin && (t=="finance"||t=="workers"||t=="settings")){ alert("🔒 Ntubyemerewe! Ibi ni Admin wenyine."); return; } ["products","orders","finance","loss","workers","settings"].forEach(x=>{ let el=document.getElementById("tab-"+x); if(el) el.style.display=x==t?"block":"none"; let btnId=x=="products"?1:x=="orders"?2:x=="finance"?3:x=="loss"?4:x=="workers"?5:6; let btn=document.getElementById("tab"+btnId); if(btn) btn.className=x==t?"active":""; }); if(t=="orders") renderOrders(); if(t=="finance") renderFinance(); if(t=="loss") renderLoss(); if(t=="workers") renderWorkers(); if(t=="settings") renderCats(); }
+function showTab(t){
+  if(!isAdmin && (t=="finance"||t=="workers"||t=="settings")){ alert("🔒 Ntubyemerewe! Ibi ni Admin wenyine."); return; }
+  if(!isAdmin && t=="products" && !canAddProduct() && currentUser && currentUser.role=="cashier"){ alert("🔒 Wowe uri Cashier - ureba Commande gusa."); return; }
+  if(!isAdmin && t=="orders" && !canDoOrders() && currentUser && ["adder","stock"].includes(currentUser.role)){ alert("🔒 Wowe ureba Ibicuruzwa gusa - wemerewe kongeramo ibicuruzwa."); return; }
+  ["products","orders","finance","loss","workers","settings"].forEach(x=>{ let el=document.getElementById("tab-"+x); if(el) el.style.display=x==t?"block":"none"; let btnId=x=="products"?1:x=="orders"?2:x=="finance"?3:x=="loss"?4:x=="workers"?5:6; let btn=document.getElementById("tab"+btnId); if(btn) btn.className=x==t?"active":""; });
+  if(t=="orders") renderOrders(); if(t=="finance") renderFinance(); if(t=="loss") renderLoss(); if(t=="workers") renderWorkers(); if(t=="settings") renderCats();
+}
 function setPeriod(p){ currentPeriod=p; ["day","week","month","all"].forEach(x=> document.getElementById("p-"+x).className=x==p?"active":""); let labels={day:"Uyu Munsi", week:"Iki Cyumweru", month:"Uku Kwezi", all:"Byose hamwe"}; document.getElementById("periodLabel").innerText="Ureba: "+labels[p]; renderFinance(); }
 function isInPeriod(ts, period){ if(!ts) return period=="all"; let now=new Date(); let d=new Date(ts); if(period=="all") return true; if(period=="day") return d.toDateString()==now.toDateString(); if(period=="week") return (now-d)<=7*24*60*60*1000; if(period=="month") return d.getMonth()==now.getMonth() && d.getFullYear()==now.getFullYear(); return true; }
 let priceEl=document.getElementById("newPrice"); if(priceEl) priceEl.addEventListener("input", updateProfitPreview);
 let costEl=document.getElementById("newCost"); if(costEl) costEl.addEventListener("input", updateProfitPreview);
-function updateProfitPreview(){ let cost=parseInt(document.getElementById("newCost").value)||0; let price=parseInt(document.getElementById("newPrice").value)||0; let div=document.getElementById("profitPreview"); if(cost && price){ div.style.display="block"; div.innerText="💰 Inyungu: "+(price-cost).toLocaleString()+" RWF"; } }
+function updateProfitPreview(){ if(!isAdmin) return; let cost=parseInt(document.getElementById("newCost").value)||0; let price=parseInt(document.getElementById("newPrice").value)||0; let div=document.getElementById("profitPreview"); if(cost && price){ div.style.display="block"; div.innerText="💰 Inyungu: "+(price-cost).toLocaleString()+" RWF"; } }
 function previewImage(e){ let file=e.target.files[0]; if(!file) return; let r=new FileReader(); r.onload=function(ev){ tempImg=ev.target.result; let im=document.getElementById("previewImg"); im.src=tempImg; im.style.display="block"; }; r.readAsDataURL(file); }
-function saveProduct(){ if(!currentUser) return alert("Banza winjire!"); let name=document.getElementById("newName").value.trim(); let price=parseInt(document.getElementById("newPrice").value); let cost=parseInt(document.getElementById("newCost").value)||0; let stock=parseInt(document.getElementById("newStock").value)||0; let cat=document.getElementById("newCat").value; let desc=document.getElementById("newDesc").value.trim(); let link=document.getElementById("newImgLink").value.trim(); let editId=document.getElementById("editId").value; if(!name||!price) return alert("Uzuza izina n'igiciro!"); let img=tempImg||link||"https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400"; if(editId){ let p=products.find(x=>x.id==parseInt(editId)); if(p){ p.name=name; p.price=price; if(isAdmin) p.cost=cost; p.stock=stock; p.cat=cat; p.desc=desc; if(tempImg||link) p.img=img; } alert("Cyhinduwe!"); } else { products.push({id:Date.now(), name, price, cost, stock, cat, desc, img, hidden:false}); alert(name+" cyongewe!"); } cancelEdit(); save(); render(); renderAdmin(); }
-function editProduct(id){ let p=products.find(x=>x.id==id); if(!p) return; document.getElementById("newName").value=p.name; document.getElementById("newPrice").value=p.price; document.getElementById("newCost").value=p.cost||0; document.getElementById("newCat").value=p.cat; document.getElementById("newDesc").value=p.desc||""; document.getElementById("newStock").value=p.stock; document.getElementById("editId").value=p.id; document.getElementById("saveBtn").innerText="💾 Bika Impinduka"; document.getElementById("cancelEdit").style.display="block"; updateProfitPreview(); alert("Hindura hejuru, kanda Bika"); }
-function cancelEdit(){ document.getElementById("editId").value=""; document.getElementById("newName").value=""; document.getElementById("newPrice").value=""; document.getElementById("newCost").value=""; document.getElementById("newStock").value="20"; document.getElementById("newDesc").value=""; document.getElementById("newImgLink").value=""; tempImg=""; document.getElementById("previewImg").style.display="none"; document.getElementById("profitPreview").style.display="none"; document.getElementById("saveBtn").innerText="+ Ongeramo"; document.getElementById("cancelEdit").style.display="none"; }
-function renderAdmin(){ let q=(document.getElementById("adminSearch")?document.getElementById("adminSearch").value.toLowerCase():""); let list=document.getElementById("adminList"); list.innerHTML=""; document.getElementById("adminCount").innerText=products.length; products.filter(p=>p.name.toLowerCase().includes(q)).forEach(p=>{ let profit=(p.price-(p.cost||0)); let deleteBtn=isAdmin?`<button class="btn-red" onclick="askDelete('product','Igicuruzwa: ${p.name}',${p.id})">Siba 🔒</button>`:`<button class="btn-red" style="background:#ccc" onclick="alert('🔒 Gusiba ni Admin wenyine!')">Siba 🔒</button>`; list.innerHTML+=`<div class="admin-item"><img src="${p.img}"><div><b>${p.name}</b><br><small>${isAdmin?`Gura: ${(p.cost||0).toLocaleString()} | Gurisha: ${p.price.toLocaleString()} | Inyungu: ${profit.toLocaleString()}<br>`:`Gurisha: ${p.price.toLocaleString()}<br>`}Stock: ${p.stock}</small></div><div style="display:flex;gap:4px;flex-direction:column"><button class="btn-blue" onclick="editProduct(${p.id})">Hindura</button><button class="btn-blue" style="background:${p.hidden?"#0a8a3f":"#999"}" onclick="toggleHide(${p.id})">${p.hidden?"Erekana":"Hisha"}</button>${deleteBtn}</div></div>`; }); }
+function saveProduct(){
+  if(!currentUser) return alert("Banza winjire!");
+  if(!canAddProduct() && !isAdmin){ alert("🔒 Ntubyemerewe kongeramo igicuruzwa! Baza Admin akuguhe akazi ko kongeramo."); return; }
+  let name=document.getElementById("newName").value.trim(); let price=parseInt(document.getElementById("newPrice").value); let cost=parseInt(document.getElementById("newCost")?document.getElementById("newCost").value:0)||0; let stock=parseInt(document.getElementById("newStock").value)||0; let cat=document.getElementById("newCat").value; let desc=document.getElementById("newDesc").value.trim(); let link=document.getElementById("newImgLink").value.trim(); let editId=document.getElementById("editId").value; if(!name||!price) return alert("Uzuza izina n'igiciro cyo kugurisha!"); let img=tempImg||link||"https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400";
+  if(editId){ let p=products.find(x=>x.id==parseInt(editId)); if(p){ p.name=name; p.price=price; if(isAdmin) p.cost=cost; p.stock=stock; p.cat=cat; p.desc=desc; if(tempImg||link) p.img=img; } alert("Cyhinduwe!"); }
+  else {
+    // Umukozi yongeraho igicuruzwa - cost iba 0 kugeza Admin ayishyizeho, cyangwa igumana igiciro cyo kugurisha nk'igiciro fatizo
+    products.push({id:Date.now(), name, price, cost: isAdmin?cost:0, stock, cat, desc, img, hidden:false, addedBy: currentUser?currentUser.name:"Admin"});
+    alert("✅ "+name+" cyongewe neza na "+(currentUser?currentUser.name:"Admin")+"!"+(isAdmin?"":" Admin azashyiraho igiciro cyo kugura nyuma."));
+  }
+  cancelEdit(); save(); render(); renderAdmin();
+}
+function editProduct(id){ let p=products.find(x=>x.id==id); if(!p) return; document.getElementById("newName").value=p.name; document.getElementById("newPrice").value=p.price; let costInput=document.getElementById("newCost"); if(costInput) costInput.value=p.cost||0; document.getElementById("newCat").value=p.cat; document.getElementById("newDesc").value=p.desc||""; document.getElementById("newStock").value=p.stock; document.getElementById("editId").value=p.id; document.getElementById("saveBtn").innerText="💾 Bika Impinduka"; document.getElementById("cancelEdit").style.display="block"; updateProfitPreview(); alert("Hindura hejuru, kanda Bika"); }
+function cancelEdit(){ document.getElementById("editId").value=""; document.getElementById("newName").value=""; document.getElementById("newPrice").value=""; let c=document.getElementById("newCost"); if(c) c.value=""; document.getElementById("newStock").value="20"; document.getElementById("newDesc").value=""; document.getElementById("newImgLink").value=""; tempImg=""; document.getElementById("previewImg").style.display="none"; document.getElementById("profitPreview").style.display="none"; document.getElementById("saveBtn").innerText="+ Ongeramo Igicuruzwa"; document.getElementById("cancelEdit").style.display="none"; }
+function renderAdmin(){ let q=(document.getElementById("adminSearch")?document.getElementById("adminSearch").value.toLowerCase():""); let list=document.getElementById("adminList"); list.innerHTML=""; document.getElementById("adminCount").innerText=products.length; products.filter(p=>p.name.toLowerCase().includes(q)).forEach(p=>{ let profit=(p.price-(p.cost||0)); let deleteBtn=isAdmin?`<button class="btn-red" onclick="askDelete('product','Igicuruzwa: ${p.name}',${p.id})">Siba 🔒</button>`:`<button class="btn-red" style="background:#ccc" onclick="alert('🔒 Gusiba ni Admin wenyine!')">Siba 🔒</button>`; list.innerHTML+=`<div class="admin-item"><img src="${p.img}"><div><b>${p.name}</b><br><small>${isAdmin?`Gura: ${(p.cost||0).toLocaleString()} | Gurisha: ${p.price.toLocaleString()} | Inyungu: ${profit.toLocaleString()}<br>`:`Gurisha: ${p.price.toLocaleString()}<br>`}Stock: ${p.stock} ${p.addedBy?`| Yongeyeho: ${p.addedBy}`:""}</small></div><div style="display:flex;gap:4px;flex-direction:column"><button class="btn-blue" onclick="editProduct(${p.id})">Hindura</button><button class="btn-blue" style="background:${p.hidden?"#0a8a3f":"#999"}" onclick="toggleHide(${p.id})">${p.hidden?"Erekana":"Hisha"}</button>${deleteBtn}</div></div>`; }); }
 function toggleHide(id){ let p=products.find(x=>x.id==id); p.hidden=!p.hidden; save(); render(); renderAdmin(); }
 function renderOrders(){ let list=document.getElementById("orderList"); document.getElementById("orderCount").innerText=orders.length; list.innerHTML=""; if(orders.length==0) list.innerHTML="<p>Nta commande.</p>"; orders.forEach(o=>{ let delBtn=isAdmin?`<button class="btn-red" onclick="askDelete('order','Commande ya ${o.name}',${o.id})">Siba 🔒</button>`:""; list.innerHTML+=`<div class="order-card"><b>#${o.id}</b> - ${o.date}<br><b>${o.name}</b> - ${o.phone}<br>${o.items}<br><b>Total: ${o.total} RWF</b> ${isAdmin?`| Inyungu: ${(o.profit||0).toLocaleString()} RWF`:""} - ${o.pay} - ${o.status}<br><button class="btn-blue" onclick="doneOrder(${o.id})">✅ Yarangiye</button> ${delBtn}</div>`; }); }
 function doneOrder(id){ let o=orders.find(x=>x.id==id); o.status="✅ Yarangiye"; save(); renderOrders(); }
