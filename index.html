@@ -6,8 +6,9 @@
 <title>SuperMarket RW - Yuzuye</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f2f2f2;padding-bottom:75px}
+body{background:#f2f2f2;padding-bottom:60px}
 header{background:#0a8a3f;color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header h1{cursor:pointer;user-select:none}
 #cartBtn{background:#fff;color:#0a8a3f;border:none;padding:8px 15px;border-radius:20px;font-weight:bold;cursor:pointer}
 .search-bar{padding:12px;background:#fff;display:flex;gap:8px}
 .search-bar input{flex:1;padding:10px;border:1px solid #ddd;border-radius:8px}
@@ -61,8 +62,7 @@ header{background:#0a8a3f;color:#fff;padding:15px;display:flex;justify-content:s
 .receipt{background:#fff;border:1px dashed #999;padding:12px;border-radius:8px;font-size:13px}
 .receipt-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted #ddd}
 #previewImg{width:100%;height:140px;object-fit:cover;border-radius:10px;display:none;margin-top:6px}
-.admin-bar{position:fixed;bottom:0;left:0;right:0;background:#222;color:#fff;padding:10px;display:flex;justify-content:space-between;align-items:center;z-index:30}
-.admin-bar button{background:#ff8c00;color:#fff;border:none;padding:8px 16px;border-radius:20px;font-weight:bold;cursor:pointer}
+.footer-bar{position:fixed;bottom:0;left:0;right:0;background:#222;color:#fff;padding:10px;text-align:center;z-index:30;font-size:12px}
 .finance-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
 .day-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:13px}
 .lock-note{background:#fff3cd;padding:8px;border-radius:8px;font-size:12px;margin:8px 0;text-align:center}
@@ -72,10 +72,12 @@ header{background:#0a8a3f;color:#fff;padding:15px;display:flex;justify-content:s
 </head>
 <body>
 <div id="whoBar" class="who" style="display:none">Winjiye nka: <span id="whoName"></span> - <button onclick="logoutUser()" style="background:red;color:#fff;border:none;padding:3px 10px;border-radius:10px">Sohoka</button></div>
-<header><h1>🛒 SuperMarket RW</h1><button id="cartBtn" onclick="openCart()">🛒 Panier (<span id="cartCount">0</span>)</button></header>
+<!-- LOGO - KANDA INSHURO 3 KWINJIRA -->
+<header><h1 onclick="logoClick()" title="Kanda inshuro 3 kwinjira">🛒 SuperMarket RW</h1><button id="cartBtn" onclick="openCart()">🛒 Panier (<span id="cartCount">0</span>)</button></header>
 <div class="search-bar"><input type="text" id="search" placeholder="Shakisha..." oninput="render()"><select id="category" onchange="render()"></select></div>
 <div class="products" id="products"></div>
-<div class="admin-bar"><span style="font-size:12px">© SuperMarket RW</span><button onclick="openLogin()">⚙️ ADMIN / UMUKOZI</button></div>
+<!-- HASI NTA BUTO YA ADMIN IKIHARI - YAKUWEHO -->
+<div class="footer-bar">© SuperMarket RW - Kigali</div>
 
 <div class="modal" id="cartModal" onclick="if(event.target==this)closeCart()"><div class="box">
 <h2>🛒 Panier Yawe</h2><p style="font-size:12px;color:#666">Andika ingano ushaka - 0.25, 0.5, 2.5...</p>
@@ -94,19 +96,19 @@ header{background:#0a8a3f;color:#fff;padding:15px;display:flex;justify-content:s
 <div class="modal" id="receiptModal"><div class="box"><h2 style="text-align:center">🧾 RESI - SuperMarket RW</h2><div class="receipt" id="receiptContent"></div><button class="btn-green" onclick="closeModal('receiptModal')">✅ Murakoze - Funga</button></div></div>
 
 <div class="modal" id="loginModal" onclick="if(event.target==this)closeModal('loginModal')"><div class="box">
-<h2>🔐 Injira</h2><label>Uri nde?</label>
+<h2>🔐 Injira - Kanda Logo inshuro 3</h2><label>Uri nde?</label>
 <select id="loginType" onchange="toggleLoginType()"><option value="admin">👑 Admin - Nyiri iduka</option><option value="worker">👷 Umukozi</option></select>
-<div id="adminLoginBox"><p style="font-size:13px;color:#666">Password ya Admin ni: <b>1234</b> (ntarayihindura)</p><input type="password" id="adminPass" placeholder="Password ya Admin..."><p id="loginError" style="color:red;font-size:13px;display:none">❌ Password siyo!</p><button class="btn-gray" style="color:#0a8a3f;font-weight:bold" onclick="showRecover()">🔑 Wibagiwe Password? (Bisaba Ijambo ry'Ibanga)</button></div>
+<div id="adminLoginBox"><p style="font-size:13px;color:#666">Password ya Admin ni: <b>1234</b></p><input type="password" id="adminPass" placeholder="Password ya Admin..."><p id="loginError" style="color:red;font-size:13px;display:none">❌ Password siyo!</p><button class="btn-gray" style="color:#0a8a3f;font-weight:bold" onclick="showRecover()">🔑 Wibagiwe Password? (Bisaba Ijambo ry'Ibanga)</button></div>
 <div id="workerLoginBox" style="display:none"><label>Hitamo izina ryawe</label><select id="workerSelect"></select><label>PIN yawe</label><input type="password" id="workerPinLogin" placeholder="PIN - 1111"><p style="font-size:12px;color:#666">Niba wibagiwe PIN, baza Admin.</p></div>
 <button class="btn-green" onclick="doLogin()">Injira</button>
 <button class="btn-gray" onclick="closeModal('loginModal')">❌ Funga</button>
 </div></div>
 
-<div class="modal" id="recoverModal"><div class="box"><h2>🔑 Subiza Password ya Admin</h2><p style="font-size:13px;color:#666">Ijambo ry'Ibanga ni: <b>Mama</b> - Hindura nyuma muri Igenamiterere.</p><label>Ijambo ry'Ibanga</label><input type="password" id="secretAnswer" placeholder="Andika Mama..."><label>Password Nshya</label><input type="password" id="recoverNewPass" placeholder="Password nshya..."><button class="btn-green" onclick="doRecover()">✅ Subiza Password</button><button class="btn-gray" onclick="closeModal('recoverModal')">Funga</button></div></div>
+<div class="modal" id="recoverModal"><div class="box"><h2>🔑 Subiza Password ya Admin</h2><p style="font-size:13px;color:#666">Ijambo ry'Ibanga ni: <b>Mama</b></p><label>Ijambo ry'Ibanga</label><input type="password" id="secretAnswer" placeholder="Andika Mama..."><label>Password Nshya</label><input type="password" id="recoverNewPass" placeholder="Password nshya..."><button class="btn-green" onclick="doRecover()">✅ Subiza Password</button><button class="btn-gray" onclick="closeModal('recoverModal')">Funga</button></div></div>
 
 <div class="modal" id="deleteModal"><div class="box"><h2>🛑 Uremewe Gusiba?</h2><p id="deleteMsg" style="margin:8px 0"></p><div class="lock-note">🔒 Gusiba ni Admin wenyine. Andika Password ya Admin.</div><label>Password ya Admin</label><input type="password" id="deletePass" placeholder="Password..."><button class="btn-green" style="background:red" onclick="confirmDelete()">✅ Yego, Siba Burundu</button><button class="btn-gray" onclick="cancelDelete()">❌ Oya, Ntabisiba</button></div></div>
 
-<div class="modal" id="costModal"><div class="box"><h2>⚠️ Shyiramo Igiciro cyo Kugura</h2><p id="costMsg" style="margin:8px 0"></p><p style="font-size:12px;color:#666">Iki gicuruzwa gifite Gura = 0, inyungu siyo nyayo. Andika igiciro nyacyo waguze.</p><label>Igiciro cyo Kugura - kuri 1 <span id="costModalUnit">Kg</span></label><input type="number" id="costModalInput" placeholder="Urugero: 5000"><button class="btn-green" onclick="saveCostFix()">✅ Bika Igiciro</button><button class="btn-gray" onclick="closeModal('costModal')">Funga</button></div></div>
+<div class="modal" id="costModal"><div class="box"><h2>⚠️ Shyiramo Igiciro cyo Kugura</h2><p id="costMsg" style="margin:8px 0"></p><p style="font-size:12px;color:#666">Iki gicuruzwa gifite Gura = 0, inyungu siyo nyayo.</p><label>Igiciro cyo Kugura - kuri 1 <span id="costModalUnit">Kg</span></label><input type="number" id="costModalInput" placeholder="Urugero: 5000"><button class="btn-green" onclick="saveCostFix()">✅ Bika Igiciro</button><button class="btn-gray" onclick="closeModal('costModal')">Funga</button></div></div>
 
 <div class="modal" id="adminModal"><div class="box">
 <h2 id="panelTitle">👑 Super Admin</h2><div class="lock-note" id="panelNote">Wowe wenyine niwe wemerewe gushyiraho / gukuramo abakozi na gusiba.</div>
@@ -119,7 +121,7 @@ header{background:#0a8a3f;color:#fff;padding:15px;display:flex;justify-content:s
 <div id="costField"><label>Igiciro cyo KUGURA (Admin gusa) - kuri 1 <span id="costUnitLabel">Kg</span></label><input type="number" id="newCost" placeholder="1500"></div>
 <label>Igiciro cyo KUGURISHA - kuri 1 <span id="priceUnitLabel">Kg</span></label><input type="number" id="newPrice" placeholder="1800">
 <div id="profitPreview" style="background:#e8f5e9;padding:8px;border-radius:8px;font-weight:bold;color:#0a8a3f;display:none"></div>
-<label>Unit - Igicuruzwa kigurishwa gute?</label><select id="newUnit" onchange="updateUnitLabels()"><option value="Kg">⚖️ Kg - Umuceri, Isukari</option><option value="Litre">🥛 Litre - Amata, Amavuta</option><option value="Piece">📦 Piece - Soda, Umugati, Isabune</option><option value="G">⚖️ Gramme - Kawa</option></select>
+<label>Unit</label><select id="newUnit" onchange="updateUnitLabels()"><option value="Kg">⚖️ Kg - Umuceri, Isukari</option><option value="Litre">🥛 Litre - Amata, Amavuta</option><option value="Piece">📦 Piece - Soda, Umugati, Isabune</option><option value="G">⚖️ Gramme - Kawa</option></select>
 <label>Stock - muri <span id="stockUnitLabel">Kg</span></label><input type="number" step="0.25" id="newStock" value="20">
 <label>Category</label><select id="newCat"></select>
 <label>Ibisobanuro</label><textarea id="newDesc" placeholder="1 Kg = 1800, 0.5 Kg = 900"></textarea>
@@ -194,6 +196,7 @@ let orders=loadSafe("myOrders",[]);
 let losses=loadSafe("myLoss",[]);
 let workers=loadSafe("myWorkers",[]);
 let cart=[];let tempImg="";let currentPeriod="all";let pendingDelete=null;let pendingCostId=null;let currentUser=null;let isAdmin=false;
+let logoClicks=0;let logoTimer=null;
 try{let s=JSON.parse(localStorage.getItem("adminSession"));if(s&&s.type){currentUser=s;isAdmin=(s.type=="admin")}}catch(e){}
 function saveSession(){try{if(currentUser)localStorage.setItem("adminSession",JSON.stringify(currentUser));else localStorage.removeItem("adminSession")}catch(e){}}
 function save(){try{localStorage.setItem("myShop",JSON.stringify(products));localStorage.setItem("myCats",JSON.stringify(categories));localStorage.setItem("myOrders",JSON.stringify(orders));localStorage.setItem("myLoss",JSON.stringify(losses));localStorage.setItem("myWorkers",JSON.stringify(workers))}catch(e){}}
@@ -202,6 +205,17 @@ function getRoleName(r){if(r=="cashier")return"🧾 Cashier";if(r=="stock")retur
 function canAddProduct(){if(isAdmin)return true;if(!currentUser)return false;return["adder","allworker","stock","both"].includes(currentUser.role)}
 function canDoOrders(){if(isAdmin)return true;if(!currentUser)return false;return["cashier","both","allworker"].includes(currentUser.role)}
 function updateUnitLabels(){let u=document.getElementById("newUnit").value;document.getElementById("costUnitLabel").innerText=u;document.getElementById("priceUnitLabel").innerText=u;document.getElementById("stockUnitLabel").innerText=u}
+// *** KANDA LOGO INSHURO 3 KWINJIRA - HAHISHE ***
+function logoClick(){
+  logoClicks++;
+  clearTimeout(logoTimer);
+  if(logoClicks>=3){
+    logoClicks=0;
+    openLogin();
+    return;
+  }
+  logoTimer=setTimeout(()=>{logoClicks=0},800);
+}
 function askDelete(type,label,id){pendingDelete={type,id};document.getElementById("deleteMsg").innerText="Urashaka koko gusiba: "+label+" ?";document.getElementById("deletePass").value="";document.getElementById("deleteModal").style.display="flex"}
 function cancelDelete(){pendingDelete=null;document.getElementById("deleteModal").style.display="none"}
 function confirmDelete(){let saved=localStorage.getItem("adminPass")||"1234";let entered=document.getElementById("deletePass").value.trim();if(entered!==saved){alert("❌ Password siyo! Ntusibye. Gusiba ni Admin wenyine.");return}let d=pendingDelete;if(!d)return;if(d.type=="product")products=products.filter(p=>p.id!=d.id);if(d.type=="order")orders=orders.filter(x=>x.id!=d.id);if(d.type=="lossIndex")losses.splice(d.id,1);if(d.type=="cat")categories=categories.filter(c=>c.id!=d.id);if(d.type=="worker")workers=workers.filter(w=>w.id!=d.id);if(d.type=="allOrders")orders=[];if(d.type=="allLoss")losses=[];if(d.type=="reset"){localStorage.clear();location.reload();return}save();render();renderAdmin();renderOrders();renderFinance();renderLoss();renderCats();renderWorkers();cancelDelete();alert("✅ Byasibwe neza!")}
