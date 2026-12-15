@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SuperMarket Rwanda</title>
+<title>SuperMarket RW</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
-body { background:#f2f2f2; }
+body { background:#f2f2f2; padding-bottom:70px; }
 header { background:#0a8a3f; color:white; padding:15px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10; }
-header h1 { font-size:22px; }
+header h1 { font-size:20px; }
 #cartBtn { background:white; color:#0a8a3f; border:none; padding:8px 15px; border-radius:20px; font-weight:bold; cursor:pointer; }
 .search-bar { padding:12px; background:white; display:flex; gap:8px; }
 .search-bar input { flex:1; padding:10px; border:1px solid #ddd; border-radius:8px; }
@@ -17,14 +17,24 @@ header h1 { font-size:22px; }
 .card { background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
 .card img { width:100%; height:130px; object-fit:cover; }
 .card-body { padding:10px; }
-.card-body h3 { font-size:15px; margin-bottom:4px; }
-.card-body p { color:#0a8a3f; font-weight:bold; margin-bottom:8px; }
+.card-body h3 { font-size:15px; }
+.card-body p { color:#0a8a3f; font-weight:bold; margin:5px 0; }
 .card-body button { width:100%; background:#0a8a3f; color:white; border:none; padding:8px; border-radius:8px; cursor:pointer; }
-#cartModal { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; }
-.cart-box { background:white; width:90%; max-width:400px; border-radius:12px; padding:15px; max-height:80vh; overflow:auto; }
+.modal { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:20; }
+.box { background:white; width:92%; max-width:420px; border-radius:12px; padding:16px; max-height:85vh; overflow:auto; }
+.box input, .box select { width:100%; padding:10px; margin:6px 0; border:1px solid #ddd; border-radius:8px; }
+.box label { font-size:13px; font-weight:bold; }
+.btn-green { width:100%; background:#0a8a3f; color:white; border:none; padding:12px; border-radius:10px; font-weight:bold; cursor:pointer; margin-top:8px; }
+.btn-gray { width:100%; padding:10px; margin-top:8px; border:none; background:#ddd; border-radius:10px; cursor:pointer; }
+.admin-item { display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid #eee; }
+.admin-item img { width:50px; height:50px; object-fit:cover; border-radius:8px; }
+.admin-item button { background:red; color:white; border:none; padding:5px 10px; border-radius:6px; margin-left:auto; }
 .cart-item { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee; }
 .cart-item button { background:red; color:white; border:none; padding:3px 8px; border-radius:5px; }
-.checkout-btn { width:100%; background:#ff8c00; color:white; border:none; padding:12px; border-radius:10px; margin-top:12px; font-weight:bold; cursor:pointer; }
+#previewImg { width:100%; height:140px; object-fit:cover; border-radius:10px; display:none; margin-top:6px; }
+/* ADMIN BAR HASI - NTAHWIHISHWA */
+.admin-bar { position:fixed; bottom:0; left:0; right:0; background:#222; color:white; padding:10px; display:flex; justify-content:space-between; align-items:center; z-index:30; }
+.admin-bar button { background:#ff8c00; color:white; border:none; padding:8px 16px; border-radius:20px; font-weight:bold; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -36,90 +46,47 @@ header h1 { font-size:22px; }
 
 <div class="search-bar">
   <input type="text" id="search" placeholder="Shakisha umuceri, amata..." oninput="render()">
-  <select id="category" onchange="render()">
-    <option value="all">Byose</option>
-    <option value="ibiryo">Ibiryo</option>
-    <option value="ibinyobwa">Ibinyobwa</option>
-    <option value="isuku">Isuku</option>
-  </select>
+  <select id="category" onchange="render()"><option value="all">Byose</option><option value="ibiryo">Ibiryo</option><option value="ibinyobwa">Ibinyobwa</option><option value="isuku">Isuku</option></select>
 </div>
 
 <div class="products" id="products"></div>
 
-<div id="cartModal">
-  <div class="cart-box">
-    <h2>Panier Yawe</h2>
-    <div id="cartItems"></div>
-    <h3 style="margin-top:10px">Total: <span id="total">0</span> RWF</h3>
-    <select id="payment" style="width:100%; padding:10px; margin-top:10px; border-radius:8px;">
-      <option value="MoMo">MTN MoMo</option>
-      <option value="Airtel">Airtel Money</option>
-      <option value="Cash">Cash ku muryango</option>
-    </select>
-    <button class="checkout-btn" onclick="checkout()">Kwishyura</button>
-    <button style="width:100%; padding:10px; margin-top:8px; border:none; background:#ddd; border-radius:10px;" onclick="closeCart()">Funga</button>
-  </div>
+<!-- ADMIN BAR IRI HASI BURI GIHE -->
+<div class="admin-bar">
+  <span style="font-size:13px">© SuperMarket RW</span>
+  <button onclick="openAdmin()">⚙️ ADMIN - Injira Hano</button>
 </div>
 
+<div class="modal" id="cartModal"><div class="box"><h2>Panier Yawe</h2><div id="cartItems"></div><h3 style="margin-top:10px">Total: <span id="total">0</span> RWF</h3><select id="payment"><option>MTN MoMo</option><option>Airtel Money</option><option>Cash ku muryango</option></select><button class="btn-green" style="background:#ff8c00" onclick="checkout()">Kwishyura</button><button class="btn-gray" onclick="closeCart()">Funga</button></div></div>
+
+<div class="modal" id="loginModal"><div class="box"><h2>🔐 Injira nka Admin</h2><p style="font-size:13px;color:#666;margin:6px 0">Password: <b>1234</b></p><input type="password" id="adminPass" placeholder="Andika password..."><button class="btn-green" onclick="loginAdmin()">Injira</button><button class="btn-gray" onclick="closeModal('loginModal')">Funga</button></div></div>
+
+<div class="modal" id="adminModal"><div class="box"><h2>⚙️ Admin Panel</h2><label>Izina</label><input type="text" id="newName" placeholder="Urugero: Umuceri 5kg"><label>Igiciro (RWF)</label><input type="number" id="newPrice" placeholder="7500"><label>Category</label><select id="newCat"><option value="ibiryo">Ibiryo</option><option value="ibinyobwa">Ibinyobwa</option><option value="isuku">Isuku</option></select><label>Ifoto - Hitamo muri telefone</label><input type="file" id="newImage" accept="image/*" onchange="previewImage(event)"><img id="previewImg"><label>Cyangwa Link y'ifoto</label><input type="text" id="newImgLink" placeholder="https://..."><button class="btn-green" onclick="addProduct()">+ Ongeramo Igicuruzwa</button><h3 style="margin-top:16px">Ibicuruzwa biriho (<span id="adminCount">0</span>)</h3><div id="adminList"></div><button class="btn-gray" onclick="closeModal('adminModal')">Funga Admin</button></div></div>
+
 <script>
-let products = [
+let defaultProducts = [
   {id:1, name:"Umuceri 5kg", price:7500, cat:"ibiryo", img:"https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400"},
   {id:2, name:"Amavuta 1L", price:4200, cat:"ibiryo", img:"https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400"},
   {id:3, name:"Amata 1L", price:1800, cat:"ibinyobwa", img:"https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400"},
   {id:4, name:"Soda 50cl", price:1000, cat:"ibinyobwa", img:"https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=400"},
-  {id:5, name:"Isabune OMO", price:3500, cat:"isuku", img:"https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?w=400"},
-  {id:6, name:"Umugati", price:1500, cat:"ibiryo", img:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400"},
-  {id:7, name:"Isukari 1kg", price:2200, cat:"ibiryo", img:"https://images.unsplash.com/photo-1581441363689-1f3c3e8e2c0f?w=400"},
-  {id:8, name:"Kawa 500g", price:6000, cat:"ibinyobwa", img:"https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=400"},
 ];
-let cart = [];
-
-function render(){
-  let q = document.getElementById("search").value.toLowerCase();
-  let c = document.getElementById("category").value;
-  let box = document.getElementById("products");
-  box.innerHTML = "";
-  products.filter(p => (c=="all" || p.cat==c) && p.name.toLowerCase().includes(q)).forEach(p=>{
-    box.innerHTML += `
-      <div class="card">
-        <img src="${p.img}">
-        <div class="card-body">
-          <h3>${p.name}</h3>
-          <p>${p.price.toLocaleString()} RWF</p>
-          <button onclick="addToCart(${p.id})">+ Shyira mu Panier</button>
-        </div>
-      </div>`;
-  });
-}
-function addToCart(id){
-  let p = products.find(x=>x.id==id);
-  let found = cart.find(x=>x.id==id);
-  if(found) found.qty++;
-  else cart.push({...p, qty:1});
-  updateCart();
-  alert(p.name + " yongewe mu panier!");
-}
-function updateCart(){
-  document.getElementById("cartCount").innerText = cart.reduce((a,b)=>a+b.qty,0);
-  let items = document.getElementById("cartItems");
-  items.innerHTML = "";
-  let total = 0;
-  cart.forEach((item, i)=>{
-    total += item.price * item.qty;
-    items.innerHTML += `<div class="cart-item"><span>${item.name} x ${item.qty}</span><span>${(item.price*item.qty).toLocaleString()} RWF <button onclick="removeItem(${i})">X</button></span></div>`;
-  });
-  document.getElementById("total").innerText = total.toLocaleString();
-}
+let products = JSON.parse(localStorage.getItem("myShop")) || defaultProducts;
+let cart = []; let tempImg = "";
+function save(){ localStorage.setItem("myShop", JSON.stringify(products)); }
+function render(){ let q=document.getElementById("search").value.toLowerCase(); let c=document.getElementById("category").value; let box=document.getElementById("products"); box.innerHTML=""; products.filter(p=>(c=="all"||p.cat==c)&&p.name.toLowerCase().includes(q)).forEach(p=>{ box.innerHTML+=`<div class="card"><img src="${p.img}"><div class="card-body"><h3>${p.name}</h3><p>${p.price.toLocaleString()} RWF</p><button onclick="addToCart(${p.id})">+ Shyira mu Panier</button></div></div>`; }); }
+function addToCart(id){ let p=products.find(x=>x.id==id); let f=cart.find(x=>x.id==id); if(f) f.qty++; else cart.push({...p, qty:1}); updateCart(); alert(p.name+" yongewe!"); }
+function updateCart(){ document.getElementById("cartCount").innerText=cart.reduce((a,b)=>a+b.qty,0); let items=document.getElementById("cartItems"); items.innerHTML=""; let total=0; cart.forEach((item,i)=>{ total+=item.price*item.qty; items.innerHTML+=`<div class="cart-item"><span>${item.name} x ${item.qty}</span><span>${(item.price*item.qty).toLocaleString()} RWF <button onclick="removeItem(${i})">X</button></span></div>`; }); document.getElementById("total").innerText=total.toLocaleString(); }
 function removeItem(i){ cart.splice(i,1); updateCart(); }
 function openCart(){ document.getElementById("cartModal").style.display="flex"; updateCart(); }
 function closeCart(){ document.getElementById("cartModal").style.display="none"; }
-function checkout(){
-  if(cart.length==0) return alert("Panier irimo ubusa!");
-  let pay = document.getElementById("payment").value;
-  let total = document.getElementById("total").innerText;
-  alert("Murakoze! Commande yawe ya " + total + " RWF yakiriwe. Kwishyura: " + pay);
-  cart = []; updateCart(); closeCart();
-}
+function closeModal(id){ document.getElementById(id).style.display="none"; }
+function checkout(){ if(cart.length==0) return alert("Panier irimo ubusa!"); alert("Murakoze! Commande yawe ya "+document.getElementById("total").innerText+" RWF yakiriwe."); cart=[]; updateCart(); closeCart(); }
+function openAdmin(){ document.getElementById("loginModal").style.display="flex"; }
+function loginAdmin(){ if(document.getElementById("adminPass").value=="1234"){ closeModal('loginModal'); document.getElementById("adminModal").style.display="flex"; renderAdmin(); } else alert("Password siyo! Gerageza 1234"); }
+function previewImage(e){ let file=e.target.files[0]; if(!file) return; let reader=new FileReader(); reader.onload=function(ev){ tempImg=ev.target.result; let im=document.getElementById("previewImg"); im.src=tempImg; im.style.display="block"; }; reader.readAsDataURL(file); }
+function addProduct(){ let name=document.getElementById("newName").value.trim(); let price=parseInt(document.getElementById("newPrice").value); let cat=document.getElementById("newCat").value; let link=document.getElementById("newImgLink").value.trim(); let img=tempImg||link||"https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400"; if(!name||!price) return alert("Uzuza izina n'igiciro!"); products.push({id:Date.now(), name, price, cat, img}); save(); render(); renderAdmin(); document.getElementById("newName").value=""; document.getElementById("newPrice").value=""; document.getElementById("newImgLink").value=""; tempImg=""; document.getElementById("previewImg").style.display="none"; alert(name+" cyongewe!"); }
+function renderAdmin(){ let list=document.getElementById("adminList"); list.innerHTML=""; document.getElementById("adminCount").innerText=products.length; products.forEach(p=>{ list.innerHTML+=`<div class="admin-item"><img src="${p.img}"><div><b>${p.name}</b><br><small>${p.price.toLocaleString()} RWF - ${p.cat}</small></div><button onclick="deleteProduct(${p.id})">Siba</button></div>`; }); }
+function deleteProduct(id){ if(!confirm("Urashaka gusiba iki gicuruzwa?")) return; products=products.filter(p=>p.id!=id); save(); render(); renderAdmin(); }
 render();
 </script>
 </body>
